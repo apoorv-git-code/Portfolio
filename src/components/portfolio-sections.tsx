@@ -1,10 +1,6 @@
 import { ArrowUpRight } from "lucide-react"
-import { lazy, Suspense, useState } from "react"
 import { RESUME } from "@/lib/site-links"
 import { ReservationStudy } from "./reservation-study"
-
-const HalftoneReveal = lazy(() => import("./HalftoneReveal"))
-const artwork = "https://images.unsplash.com/photo-1693250707557-a846a014b321?q=80&w=1400&auto=format&fit=crop"
 
 const github = "https://github.com/apoorv-git-code"
 const projects = [
@@ -130,44 +126,6 @@ export function ExperienceSection() {
   </section>
 }
 
-function ContactArtwork() {
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading")
-  if (status === "failed") return null
-
-  return (
-    <div
-      aria-hidden="true"
-      className="mt-10 overflow-hidden rounded-2xl bg-[#0b0b0c]"
-      style={{ width: "100%", height: "600px", position: "relative" }}
-    >
-      {/* Defer WebGL until the photo loads. Keep the photo underneath for browsers without WebGL. */}
-      <img
-        src={artwork}
-        alt=""
-        loading="lazy"
-        crossOrigin="anonymous"
-        className="absolute inset-0 h-full w-full object-cover grayscale"
-        onLoad={() => setStatus("ready")}
-        onError={() => setStatus("failed")}
-      />
-      {status === "ready" && (
-        <Suspense fallback={null}>
-          <HalftoneReveal
-            src={artwork}
-            mode="mono"
-            shape="dot"
-            cellSize={6}
-            angle={45}
-            inkColor="#f4f1ea"
-            paperColor="#0b0b0c"
-            revealRadius={160}
-          />
-        </Suspense>
-      )}
-    </div>
-  )
-}
-
 export function ContactSection() {
   return <section id="contact" className="content-section">
     <h2>Contact</h2>
@@ -177,7 +135,6 @@ export function ContactSection() {
       <a href={github}>GitHub</a>
       <a href="https://linkedin.com/in/apoorv-mishra07">LinkedIn</a>
     </div>
-    <ContactArtwork />
   </section>
 }
 
