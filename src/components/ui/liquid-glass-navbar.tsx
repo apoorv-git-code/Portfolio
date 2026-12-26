@@ -5,7 +5,7 @@
  * Floating glass navbar for Apoorv Mishra's portfolio.
  * Structure is taken from the original index.html header: logo, four section
  * links (About, Projects, Experience, Contact), GitHub + LinkedIn, and a
- * mobile toggle at <= 720px. Behaviour mirrors the original script.js:
+ * mobile toggle at <= 960px. Behaviour mirrors the original script.js:
  * scrolled state (> 8px), scroll-spy, Escape / outside-click / resize close.
  *
  * The WebGL layer renders a flowing liquid surface (domain-warped noise in
@@ -37,8 +37,8 @@ const GITHUB = "https://github.com/apoorv-git-code"
 const LINKEDIN = "https://linkedin.com/in/apoorv-mishra07"
 
 const NAV_ITEMS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "about", label: "About", icon: User },
   { id: "projects", label: "Projects", icon: FolderGit2 },
+  { id: "about", label: "About", icon: User },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "contact", label: "Contact", icon: Mail },
 ]
@@ -210,7 +210,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
     const cr = canvas.getBoundingClientRect()
     const el = (hoveredId ?? activeId) ? linkRefs.current[(hoveredId ?? activeId)!] : null
     const r = el?.getBoundingClientRect()
-    const isMobile = window.matchMedia("(max-width: 720px)").matches // links live in the dropdown there
+    const isMobile = window.matchMedia("(max-width: 960px)").matches // links live in the dropdown there
     if (!isMobile && r && r.width > 0 && cr.width > 0) {
       t.bx = r.left - cr.left + r.width / 2
       t.bw = r.width
@@ -313,19 +313,20 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
 
   /* ---------- Mobile menu: Escape, outside click, resize ---------- */
   useEffect(() => {
+    if (open) linkRefs.current[NAV_ITEMS[0].id]?.focus()
     const close = (returnFocus: boolean) => {
       setOpen(false)
       if (returnFocus) toggleRef.current?.focus()
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close(true)
+      if (open && e.key === "Escape") close(true)
     }
     const onClick = (e: MouseEvent) => {
       const node = e.target as Node
       if (!navRef.current?.contains(node) && !toggleRef.current?.contains(node)) close(false)
     }
     const onResize = () => {
-      if (window.innerWidth > 720) close(false)
+      if (window.innerWidth > 960) close(false)
     }
     document.addEventListener("keydown", onKey)
     document.addEventListener("click", onClick)
@@ -335,7 +336,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
       document.removeEventListener("click", onClick)
       window.removeEventListener("resize", onResize)
     }
-  }, [])
+  }, [open])
 
   /* ---------- WebGL liquid layer ---------- */
   useEffect(() => {
@@ -532,7 +533,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
     cn(
       "relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-[14px] py-2 text-[0.88rem] transition-colors duration-150",
       "hover:text-[#00f3ff] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]",
-      "max-[720px]:rounded-none max-[720px]:border-t max-[720px]:border-dashed max-[720px]:border-white/[0.09] max-[720px]:px-2 max-[720px]:py-3 max-[720px]:first:border-t-0",
+      "max-[960px]:rounded-none max-[960px]:border-t max-[960px]:border-dashed max-[960px]:border-white/[0.09] max-[960px]:px-2 max-[960px]:py-3 max-[960px]:first:border-t-0",
       activeId === id || hoveredId === id ? "text-[#00f3ff]" : "text-[#9aa3ba]",
     )
 
@@ -559,7 +560,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
               ? scrolled
                 ? "bg-[rgba(5,5,10,0.82)]"
                 : "bg-[rgba(5,5,10,0.82)]"
-              : "bg-[rgba(5,5,10,0.18)]",
+              : "bg-[rgba(5,5,10,0.65)]",
           )}
         >
           <canvas
@@ -569,7 +570,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
         </div>
 
         {/* Content layer */}
-        <div className="relative flex h-full items-center gap-6 px-5 max-[720px]:justify-between max-[720px]:gap-3">
+        <div className="relative flex h-full items-center gap-6 px-5 max-[960px]:justify-between max-[960px]:gap-3">
           <a
             href="#top"
             className="flex items-center gap-[10px] whitespace-nowrap text-base font-semibold text-[#eef1fa] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]"
@@ -586,13 +587,14 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
 
           <nav
             ref={navRef}
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== toggleRef.current) setOpen(false) }}
             id="main-nav"
             aria-label="Primary"
             style={{ fontFamily: FONT_MONO }}
             className={cn(
               "ml-3 flex flex-1 items-center gap-0.5",
-              "max-[720px]:absolute max-[720px]:left-0 max-[720px]:right-0 max-[720px]:top-[calc(100%+10px)] max-[720px]:ml-0 max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:gap-0 max-[720px]:rounded-3xl max-[720px]:border max-[720px]:border-white/[0.09] max-[720px]:bg-[rgba(5,5,10,0.92)] max-[720px]:p-2 max-[720px]:backdrop-blur-[14px]",
-              !open && "max-[720px]:hidden",
+              "max-[960px]:absolute max-[960px]:left-0 max-[960px]:right-0 max-[960px]:top-[calc(100%+10px)] max-[960px]:ml-0 max-[960px]:flex-col max-[960px]:items-stretch max-[960px]:gap-0 max-[960px]:rounded-3xl max-[960px]:border max-[960px]:border-white/[0.09] max-[960px]:bg-[rgba(5,5,10,0.92)] max-[960px]:p-2 max-[960px]:backdrop-blur-[14px]",
+              !open && "max-[960px]:hidden",
             )}
           >
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
@@ -619,14 +621,14 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
             ))}
 
             {/* Socials: hidden in the bar on mobile (as original), offered in the menu instead */}
-            <div className="hidden items-center gap-[10px] border-t border-dashed border-white/[0.09] px-2 pb-1 pt-3 max-[720px]:flex">
+            <div className="hidden items-center gap-[10px] border-t border-dashed border-white/[0.09] px-2 pb-1 pt-3 max-[960px]:flex">
               <ResumeLink />
               <SocialLink href={GITHUB} label="GitHub profile" path={GITHUB_PATH} />
               <SocialLink href={LINKEDIN} label="LinkedIn profile" path={LINKEDIN_PATH} />
             </div>
           </nav>
 
-          <div className="flex items-center gap-[10px] max-[720px]:hidden">
+          <div className="flex items-center gap-[10px] max-[960px]:hidden">
             <ResumeLink />
             <SocialLink href={GITHUB} label="GitHub profile" path={GITHUB_PATH} />
             <SocialLink href={LINKEDIN} label="LinkedIn profile" path={LINKEDIN_PATH} />
@@ -639,7 +641,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
             aria-controls="main-nav"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="hidden h-[38px] w-[38px] flex-col justify-center gap-[5px] rounded-[9px] border border-white/[0.09] bg-transparent max-[720px]:flex [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]"
+            className="hidden h-[38px] w-[38px] flex-col justify-center gap-[5px] rounded-[9px] border border-white/[0.09] bg-transparent max-[960px]:flex [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]"
           >
             <span
               className={cn(
@@ -680,11 +682,11 @@ function ResumeLink() {
     <a
       href={RESUME.href}
       aria-label={RESUME.label}
-      className="inline-flex h-[38px] items-center justify-center gap-2 rounded-full border border-[rgba(255,140,0,0.45)] bg-[rgba(255,140,0,0.12)] px-4 text-[0.82rem] text-[#ffb454] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff8c00] hover:bg-[rgba(255,140,0,0.2)] hover:text-[#ffc47a] max-[1000px]:min-[721px]:w-[38px] max-[1000px]:min-[721px]:px-0 [@media(pointer:coarse)]:h-11 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]"
+      className="inline-flex h-[38px] items-center justify-center gap-2 rounded-full border border-[rgba(255,140,0,0.45)] bg-[rgba(255,140,0,0.12)] px-4 text-[0.82rem] text-[#ffb454] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff8c00] hover:bg-[rgba(255,140,0,0.2)] hover:text-[#ffc47a] max-[1000px]:min-[961px]:w-[38px] max-[1000px]:min-[961px]:px-0 [@media(pointer:coarse)]:h-11 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]"
       style={{ fontFamily: FONT_MONO }}
     >
       <FileText className="h-[15px] w-[15px] shrink-0" strokeWidth={2} aria-hidden="true" />
-      <span className="max-[1000px]:min-[721px]:hidden">{RESUME.label}</span>
+      <span className="max-[1000px]:min-[961px]:hidden">{RESUME.label}</span>
     </a>
   )
 }

@@ -6,10 +6,8 @@ import {
   ProjectsSection,
   SiteFooter,
 } from "@/components/portfolio-sections"
-import SplashCursor from "@/components/SplashCursor"
 import { LiquidGlassNavbar } from "@/components/ui/liquid-glass-navbar"
 import { ParallaxHero } from "@/components/ui/parallax-scrolling"
-import { SmoothScroll } from "@/components/ui/smooth-scroll"
 
 export default function App() {
   return (
@@ -22,28 +20,18 @@ export default function App() {
         Skip to content
       </a>
 
-      <CosmicBackdrop />
+      <CosmicBackdrop className="opacity-30" />
       <LiquidGlassNavbar />
 
       <main id="main">
         <ParallaxHero />
-        <AboutSection />
         <ProjectsSection />
+        <AboutSection />
         <ExperienceSection />
         <ContactSection />
       </main>
 
       <SiteFooter />
-      <SplashCursor
-        rainbow
-        size={1}
-        force={1}
-        swirl={3}
-        trail={1}
-        clickSplash
-        zIndex={40}
-      />
-      <SmoothScroll />
     </div>
   )
 }

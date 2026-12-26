@@ -1,30 +1,9 @@
-/**
- * parallax-scrolling.tsx
- * Place at: src/components/ui/parallax-scrolling.tsx
- *
- * Layered parallax hero (Osmo's parallax, via 21st.dev), adapted for the portfolio:
- *
- *  - the four layers (background, mid, title, foreground) scroll at different
- *    speeds, exactly as in the original
- *  - the title layer carries your name and eyebrow; location, CTAs and socials sit
- *    in a fixed overlay that fades out early (so buttons never ride away in a layer)
- *  - the bottom of the hero is masked to transparent, so the page-wide starfield
- *    shows through and the hero melts into the About section (no black bar)
- *  - GSAP work is scoped to this component (the original killed EVERY ScrollTrigger on
- *    unmount) and Lenis moved to <SmoothScroll /> so it serves the whole page
- *  - publishes a mid "light" value to `heroTheme` so the navbar and cursor stay legible
- *    over the artwork, easing to 0 as the hero scrolls away
- *
- * Requires: gsap, lucide-react (both already installed)
- */
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { FileText } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import DepthText from "@/components/ui/DepthText"
-import SlideCommit from "@/components/ui/SlideCommit"
-import { scrollToSection } from "@/components/ui/smooth-scroll"
 import { heroTheme } from "@/lib/hero-theme"
 import { RESUME } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
@@ -32,27 +11,20 @@ import { cn } from "@/lib/utils"
 gsap.registerPlugin(ScrollTrigger)
 
 /* -------------------------------------------------------------------------
-   Content (verbatim from the original site)
+   Content (portfolio introduction)
    ------------------------------------------------------------------------- */
 const CONTENT = {
-  eyebrow: "Backend & Systems Engineer · AI/ML",
+  eyebrow: "Backend developer, CS (AI/ML) student",
   nameFirst: "Apoorv",
   nameLast: "Mishra",
-  location: "Chandigarh, India",
+  location: "Dehradun",
   primaryCta: { label: "View projects", href: "#projects" },
   secondaryCta: { label: "Get in touch", href: "#contact" },
   github: "https://github.com/apoorv-git-code",
   linkedin: "https://linkedin.com/in/apoorv-mishra07",
 } as const
 
-/** Layer artwork from the 21st.dev component. To avoid depending on its CDN,
- *  download the three images into /public and point these at e.g. "/parallax/bg.webp". */
-const LAYER_IMAGES = {
-  back: "https://cdn.21st.dev/assets/mirror/a4/a43f4eae3459c461345ee676f12d6e1ddca65e8a5279a5af00d475b17ff83aea.webp",
-  mid: "https://cdn.21st.dev/assets/mirror/50/50ca6a0d36d2780bfcb469d6db7eaec0be7e0d2961ba69a63d2a1473b040338d.webp",
-  front:
-    "https://cdn.21st.dev/assets/mirror/e1/e1c8137b5f971c3b3ec1a0f9e79b9c17018767005f844a10082b890472afecfb.webp",
-} as const
+const LAYER_IMAGES = { back: "/hero-0.webp", mid: "/hero-1.webp", front: "/hero-2.webp" }
 
 /** Same speeds as the original component. */
 const LAYERS = [
@@ -113,7 +85,6 @@ function SocialIcon({ href, label, path }: { href: string; label: string; path: 
 export function ParallaxHero({ className }: { className?: string }) {
   const sectionRef = useRef<HTMLElement>(null)
   const layersRef = useRef<HTMLDivElement>(null)
-  const uiRef = useRef<HTMLDivElement>(null)
   const cueRef = useRef<HTMLDivElement>(null)
 
   // DepthText is a single nowrap line, so on small screens the name is stacked as two lines
@@ -123,15 +94,6 @@ export function ParallaxHero({ className }: { className?: string }) {
     const update = () => setWide(mq.matches)
     mq.addEventListener("change", update)
     return () => mq.removeEventListener("change", update)
-  }, [])
-
-  // SlideCommit takes a pixel width: 280 on desktop, narrower on small phones
-  const [slideWidth, setSlideWidth] = useState(280)
-  useEffect(() => {
-    const update = () => setSlideWidth(Math.max(220, Math.min(280, window.innerWidth - 48)))
-    update()
-    window.addEventListener("resize", update)
-    return () => window.removeEventListener("resize", update)
   }, [])
 
   useEffect(() => {
@@ -177,9 +139,8 @@ export function ParallaxHero({ className }: { className?: string }) {
         )
       })
 
-      // Timeline length is 0.5 (the layer tweens); the overlay leaves in the first 40%
+      // Timeline length is 0.5 (the layer tweens)
       tl.to(heroTheme, { light: 0, ease: "none", duration: 0.5 }, 0)
-        .to(uiRef.current, { opacity: 0, y: -30, ease: "none", duration: 0.2 }, 0)
         .to(cueRef.current, { opacity: 0, ease: "none", duration: 0.08 }, 0)
 
       // One quiet entrance for the copy (children only, so it never fights the scrub)
@@ -206,7 +167,7 @@ export function ParallaxHero({ className }: { className?: string }) {
       id="top"
       ref={sectionRef}
       aria-label="Introduction"
-      className={cn("relative z-[2] h-svh", className)}
+      className={cn("relative z-[2] h-[88svh] min-h-[680px]", className)}
     >
       {/* Artwork. Masked to transparent at the bottom so the starfield shows through. */}
       <div
@@ -235,12 +196,12 @@ export function ParallaxHero({ className }: { className?: string }) {
 
           {/* Title layer: eyebrow + name */}
           <div
-            data-parallax-layer="3"
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
+            data-parallax-layer="3" style={{zIndex:1}}
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 max-sm:pb-32 text-center"
           >
             <p
               data-intro
-              className="mb-4 text-[0.8rem] tracking-[0.04em] text-[#00f3ff] [text-shadow:0_2px_18px_rgba(5,5,10,0.6)] sm:text-[0.9rem]"
+              className="hero-label mb-4 text-[0.8rem] tracking-[0.04em] text-[#00f3ff] [text-shadow:0_2px_18px_rgba(5,5,10,0.6)] sm:text-[0.9rem]"
               style={MONO}
             >
               {CONTENT.eyebrow}
@@ -255,7 +216,7 @@ export function ParallaxHero({ className }: { className?: string }) {
               {wide ? (
                 <DepthText
                   text={`${CONTENT.nameFirst} ${CONTENT.nameLast}`}
-                  fontSize="clamp(3.4rem, 11vw, 9.5rem)"
+                  fontSize="clamp(3.4rem, 10vw, 9.5rem)"
                   {...DEPTH_PROPS}
                 />
               ) : (
@@ -265,6 +226,7 @@ export function ParallaxHero({ className }: { className?: string }) {
                 </>
               )}
             </h1>
+            <p className="hero-label mt-5">B.Tech CSE (AI/ML) · UPES · Expected May 2029</p>
           </div>
 
           <img
@@ -279,13 +241,14 @@ export function ParallaxHero({ className }: { className?: string }) {
         </div>
       </div>
 
-      {/* Fixed overlay: stays put, then fades early so it never rides away with a layer */}
-      <div ref={uiRef} className="absolute inset-x-0 bottom-0 z-10">
+      {/* Keep controls visible for keyboard navigation */}
+      <div className="absolute inset-x-0 bottom-0 z-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-52"
-          style={{ backgroundImage: "linear-gradient(to top, rgba(5,5,10,0.6), rgba(5,5,10,0))" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-72"
+          style={{ backgroundImage: "linear-gradient(to top, rgba(5,5,10,0.95), rgba(5,5,10,0.62) 58%, transparent)" }}
         />
+        <p className="relative mb-3 px-6 text-sm font-medium text-white sm:px-10 md:px-14">Reservation API test · <span className="inline-block">10 concurrent requests, 1 booking</span></p>
         <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6 pb-8 sm:px-10 md:px-14">
           <p
             data-intro
@@ -308,27 +271,7 @@ export function ParallaxHero({ className }: { className?: string }) {
           </p>
 
           <div data-intro className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            {/* "View projects" is now a slide-to-confirm (React Bits SlideCommit): drag it, or focus it
-                and press End / the arrow keys, and the page glides to Projects. */}
-            <SlideCommit
-              label={`Slide to ${CONTENT.primaryCta.label.toLowerCase()}`}
-              doneLabel="Projects"
-              errorLabel="Couldn't open"
-              onConfirm={() => new Promise<void>((resolve) => setTimeout(resolve, 400))}
-              onDone={() => scrollToSection(CONTENT.primaryCta.href.slice(1))}
-              trackColor="rgba(11,11,20,0.7)"
-              handleColor="#eef1fa"
-              successColor="#ff8c00"
-              dangerColor="#e5484d"
-              width={slideWidth}
-              height={56}
-              radius={28}
-              speed={50}
-              returnBounce={0.38}
-              landingDip={0.026}
-              holdMs={1500}
-              className="[&_.slide-commit__track]:backdrop-blur-[8px] [&_.slide-commit__track]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)]"
-            />
+            <a href={CONTENT.primaryCta.href} className="primary">{CONTENT.primaryCta.label} ↓</a>
             <a
               href={RESUME.href}
               target="_blank"
