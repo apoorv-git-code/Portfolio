@@ -5,6 +5,7 @@
 - The page title, search description and social preview now focus on machine learning and AI systems.
 - The navbar order is About, Projects, Experience, Contact. About puts the updated student profile and skills on the back of the portrait.
 - The hero links to the Reborn ranking result and the Reservation API concurrency test.
+- Removed the degree, university and graduation date from the hero. The Education section retains those details.
 - The animated stack adds cancellation prediction and Reborn before CareTrace. It includes the CareTrace dashboard, Reservation API study, hotel booking walkthrough and terminal game.
 - The transcript below includes unchanged sections for context. All studies are expanded. Model scores and booking messages depend on the selected inputs.
 - Alternate messages include “Below the risk threshold” and “Available. The first guest checks out on day 3, so the next guest can arrive that day and book night 3.” The calendar also shows “New stay” and “Booked”.
@@ -23,8 +24,6 @@
 Machine learning & AI systems
 
 Apoorv Mishra
-
-B.Tech CSE (AI/ML) · UPES · Expected May 2029
 
 Reborn · 100 hits in the top 150
 ↘

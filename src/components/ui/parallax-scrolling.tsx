@@ -228,7 +228,6 @@ export function ParallaxHero({ className }: { className?: string }) {
                 </>
               )}
             </h1>
-            <p className="hero-label mt-5">B.Tech CSE (AI/ML) · UPES · Expected May 2029</p>
           </div>
 
           <img
