@@ -1,30 +1,48 @@
 import { ArrowUpRight } from "lucide-react"
 import { RESUME } from "@/lib/site-links"
 import { ReservationStudy } from "./reservation-study"
+import { RebornStudy } from "./reborn-study"
+import { CareTraceStudy } from "./caretrace-study"
+import { HotelWalkthrough } from "./hotel-walkthrough"
+import { CancellationProject } from "./cancellation-project"
+import ScrollStack, { ScrollStackItem } from "./ScrollStack"
+import ReflectiveCard from "./ReflectiveCard"
+import { FlipCard } from "./ui/flip-card"
 
 const github = "https://github.com/apoorv-git-code"
 const projects = [
+  {
+    title: "Reborn",
+    repo: "Reborn",
+    stack: "Ensemble ranking · IIT Delhi INNOV8 4.0 · Top 40 finalist",
+    body: "Which candidates should make a shortlist of 150? I compared three ensemble ranking methods and wrote decision logic for an autonomous agent in the final.",
+    result: "The best ranking had 100 hits in the top 150. Generating a list of 500 candidates took about 110 seconds.",
+    study: RebornStudy,
+  },
+  {
+    title: "Quanta CareTrace",
+    repo: "Quanta-CareTrace",
+    stack: "Backend · Team of 4 · SQLite · Gemini / Ollama",
+    body: "A language model can miss a conflict or flag one that isn’t there. I built backend checks for prescription drafts, added clinician-only approval and made 20,000 synthetic patient records searchable.",
+    result: "In two synthetic cases, a rule blocked a conflicting draft and prevented a false model alert from changing another patient’s note.",
+    study: CareTraceStudy,
+  },
   {
     title: "Reservation API",
     repo: "reservation-api",
     stack: "Django REST Framework · PostgreSQL · Docker",
     body: "Two workers can book the same room if they check availability at the same time. I locked the room row inside a database transaction and added idempotency keys so retries replay the original booking.",
     result: "In a test with 10 simultaneous requests for one room, exactly one booking succeeded. Removing the row lock let 3–4 bookings through.",
-  },
-  {
-    title: "Quanta CareTrace",
-    repo: "Quanta-CareTrace",
-    stack: "Backend · Team of 4 · Python · SQLite",
-    body: "A draft prescription can conflict with a patient’s lab results. I built backend checks that flag unsafe drafts and restrict approval to clinicians.",
-    result: "In the synthetic follow-up case, the system blocked a Lisinopril draft when the patient’s potassium exceeded the guideline threshold.",
+    study: ReservationStudy,
   },
   {
     title: "Hotel & Amenity Management",
     repo: "Hotel-and-Amenity-management-system",
     live: "https://hotel-web-production-07b72ea2.up.railway.app/",
     stack: "Team of 2 · Python · Streamlit · MongoDB",
-    body: "Hotel staff need to manage rooms, amenities and bookings together. We built a Streamlit app backed by MongoDB and used Python locks to protect reservations.",
-    result: "The locks prevent competing threads in one process from booking the same room twice.",
+    body: "We built HotelOS to manage rooms, amenities and bookings together. A unique MongoDB index prevents two reservations from claiming the same room on the same night.",
+    result: "The demo covers 8 hotels and 29 rooms. A guest can check in on the previous guest’s checkout day.",
+    study: HotelWalkthrough,
   },
   {
     title: "Terminal Air Hockey",
@@ -46,7 +64,14 @@ const skills = {
 export function ProjectsSection() {
   return <section id="projects" className="content-section">
     <h2>Selected projects</h2>
-    {projects.map(p => <article key={p.repo}>
+    <ScrollStack className="projects-stack" useWindowScroll smoothScroll={false}
+      itemDistance={64} itemStackDistance={20} stackPosition={100} itemScale={0.035}
+      baseScale={0.88} dimAmount={0.16} holdDistance={180}>
+    <ScrollStackItem itemClassName="project-stack-card featured">
+      <CancellationProject />
+    </ScrollStackItem>
+    {projects.map(p => <ScrollStackItem key={p.repo} itemClassName="project-stack-card">
+      <article>
       <div>
         <h3>{p.title}</h3>
         <p className="detail">{p.stack}</p>
@@ -66,23 +91,40 @@ export function ProjectsSection() {
         <p>{p.body}</p>
         <p className="result">{p.result}</p>
       </div>
-      {p.repo === "reservation-api" && <ReservationStudy />}
-    </article>)}
+      {p.study && <p.study />}
+      </article>
+    </ScrollStackItem>)}
+    </ScrollStack>
   </section>
 }
 
 export function AboutSection() {
-  return <section id="about" className="content-section split">
-    <div>
-      <h2>About</h2>
-      <img src="/Profile.jpg" alt="Apoorv Mishra" loading="lazy" />
-      <p>I’m a B.Tech CSE (AI/ML) student at UPES in Dehradun. My backend projects explore how to keep data consistent when requests arrive together.</p>
-    </div>
-    <div>
-      <h2>Skills</h2>
-      <dl>{Object.entries(skills).map(([label, value]) =>
-        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    </div>
+  return <section id="about" className="content-section">
+    <FlipCard ariaLabel="Flip Apoorv Mishra’s profile to see About and Skills"
+      front={
+        <ReflectiveCard width="100%" height="100%" radius={20} theme="dark" webcam={false}
+          tint="#9ee8ff" metalness={0.78} roughness={0.36} blurStrength={5} grayscale={0.35}
+          shine={0.8} glare={0.3} warp={0.22} className="flip-card__reflective">
+          <div className="flip-card__reflective-content">
+            <span className="flip-card__reflective-eyebrow font-mono">ABOUT ME</span>
+            <img className="flip-card__reflective-image" src="/Profile.jpg" alt="Apoorv Mishra" draggable={false} />
+            <div className="flip-card__reflective-identity">
+              <strong className="text-3xl text-white">Apoorv Mishra</strong>
+              <span className="mt-1 text-sm text-slate-200">Machine learning &amp; AI systems</span>
+              <span className="mt-3 text-xs text-cyan-300">Flip for profile and skills ↻</span>
+            </div>
+          </div>
+        </ReflectiveCard>
+      }
+      back={<div className="flip-card__back-content">
+        <h2>About</h2>
+        <p>I’m a B.Tech CSE (AI/ML) student at UPES in Dehradun, looking for a machine learning or AI systems internship. I’m interested in how models fail and how software can catch those mistakes before they reach users.</p>
+        <h2>Skills</h2>
+        <dl>{Object.entries(skills).map(([label, value]) =>
+          <div key={label}><dt>{label}</dt> <dd>{value}</dd></div>)}</dl>
+        <span className="mt-auto pt-3 text-xs text-cyan-300">Flip back to photo ↻</span>
+      </div>}
+    />
   </section>
 }
 
@@ -119,6 +161,7 @@ export function ExperienceSection() {
         <h2>Achievements</h2>
         <h3>Top 40 finalist</h3>
         <p>IIT Delhi INNOV8 4.0</p>
+        <a className="min-h-11" href="#reborn-study">Reborn ranking case study ↑</a>
         <h3 className="mt-6">231 LeetCode problems solved</h3>
         <p>Including dynamic programming, trees and graphs.</p>
       </div>

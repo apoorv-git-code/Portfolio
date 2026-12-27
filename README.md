@@ -7,6 +7,7 @@ A single page built with React, TypeScript, Vite and Tailwind CSS. GSAP drives t
 Run `npm ci` and then `npm run dev`. Open the URL printed by Vite.
 
 - `npm run typecheck` checks the app with TypeScript.
+- `node ml/check.mjs` checks scoring and API input validation on Node 22.12+.
 - `npm run build` creates the production site in `dist/`.
 - `npm run preview` serves that build locally.
 
@@ -20,6 +21,14 @@ Run `npm ci` and then `npm run dev`. Open the URL printed by Vite.
 
 Before publishing, check the layout at 375px and 1440px, keyboard navigation, reduced motion and the resume and repository links.
 
+## Projects and interactions
+
+The About card flips on click, swipe, Enter or Space. Project cards stack during scrolling and return to document order when a study opens, keyboard controls receive focus or reduced motion is enabled. The splash cursor is limited to fine pointers with normal motion preferences.
+
+The [hotel cancellation experiment](ml/README.md) includes the dataset source, rerun instructions, temporal split, evaluation and limitations. The interactive demo runs locally in the browser. The optional score verification link calls the deployed Vercel function in `api/predict.js`.
+
+Reborn links to the agent repository and resume results. CareTrace illustrates two synthetic cases and includes a local dashboard screenshot. The HotelOS walkthrough uses illustrative dates without creating reservations.
+
 ## Reservation API case study
 
-The featured project expands in place. Edit the diagram and simulation in `src/components/reservation-study.tsx` and its adjacent stylesheet. The example groups requests by how many workers read availability before a write. It runs locally in the browser and does not measure database performance. See the [project README](https://github.com/apoorv-git-code/reservation-api#tests) for the PostgreSQL experiment.
+Edit the diagram and simulation in `src/components/reservation-study.tsx` and its adjacent stylesheet. The example groups requests by how many workers read availability before a write. It runs locally in the browser and does not measure database performance. See the [project README](https://github.com/apoorv-git-code/reservation-api#tests) for the PostgreSQL experiment.

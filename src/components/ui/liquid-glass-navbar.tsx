@@ -37,8 +37,8 @@ const GITHUB = "https://github.com/apoorv-git-code"
 const LINKEDIN = "https://linkedin.com/in/apoorv-mishra07"
 
 const NAV_ITEMS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "projects", label: "Projects", icon: FolderGit2 },
   { id: "about", label: "About", icon: User },
+  { id: "projects", label: "Projects", icon: FolderGit2 },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "contact", label: "Contact", icon: Mail },
 ]

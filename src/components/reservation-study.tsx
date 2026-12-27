@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Database, Layers, LockKeyhole, P
 import "./reservation-study.css"
 
 const repo = "https://github.com/apoorv-git-code/reservation-api"
-const tests = repo + "/blob/main/reservation-api/bookings/tests.py"
+const tests = repo + "/blob/26bb5beaa92e0e593e87cb9b20cf00365e534338/reservation-api/bookings/tests.py"
 
 function Architecture() {
   return <figure>
@@ -102,7 +102,7 @@ function BookingDemo() {
 
 export function ReservationStudy() {
   return <details className="study" id="reservation-study">
-    <summary><LockKeyhole size={18} aria-hidden />Case study &amp; interactive demo<ChevronDown aria-hidden size={20} /></summary>
+    <summary><LockKeyhole size={18} aria-hidden />Reservation API · Concurrency demo<ChevronDown aria-hidden size={20} /></summary>
     <div className="study-body">
       <h4>Why I moved the lock into the database</h4>
       <p>In my earlier hotel app, a Python lock protected threads in one process. Two separate workers could still check the same room before either saved a booking. I needed a lock both workers would respect.</p>
@@ -113,6 +113,7 @@ export function ReservationStudy() {
       <div className="evidence">
         <a href={tests + "#L78"}>Concurrency test <ArrowUpRight aria-hidden size={15}/></a>
         <a href={tests + "#L60-L77"}>Retry tests <ArrowUpRight aria-hidden size={15}/></a>
+        <a href="https://github.com/apoorv-git-code/Portfolio/actions/workflows/ci.yml">PostgreSQL test runs <ArrowUpRight aria-hidden size={15}/></a>
         <a href={repo + "#run-it"}>Run with Docker <ArrowUpRight aria-hidden size={15}/></a>
       </div>
     </div>

@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger)
    Content (portfolio introduction)
    ------------------------------------------------------------------------- */
 const CONTENT = {
-  eyebrow: "Backend developer, CS (AI/ML) student",
+  eyebrow: "Machine learning & AI systems",
   nameFirst: "Apoorv",
   nameLast: "Mishra",
   location: "Dehradun",
@@ -134,13 +134,15 @@ export function ParallaxHero({ className }: { className?: string }) {
       LAYERS.forEach(({ layer, yPercent }, idx) => {
         tl.to(
           layers.querySelectorAll(`[data-parallax-layer="${layer}"]`),
-          { yPercent, ease: "none" },
+          // Narrow layouts put the action links directly beneath the name.
+          { yPercent: () => layer === "3" && section.clientWidth < 1024 ? 0 : yPercent, ease: "none" },
           idx === 0 ? undefined : "<",
         )
       })
 
       // Timeline length is 0.5 (the layer tweens)
       tl.to(heroTheme, { light: 0, ease: "none", duration: 0.5 }, 0)
+        .to('[data-parallax-layer="3"]', { opacity: 0, duration: 0.18, ease: "none" }, 0.02)
         .to(cueRef.current, { opacity: 0, ease: "none", duration: 0.08 }, 0)
 
       // One quiet entrance for the copy (children only, so it never fights the scrub)
@@ -248,7 +250,10 @@ export function ParallaxHero({ className }: { className?: string }) {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-72"
           style={{ backgroundImage: "linear-gradient(to top, rgba(5,5,10,0.95), rgba(5,5,10,0.62) 58%, transparent)" }}
         />
-        <p className="relative mb-3 px-6 text-sm font-medium text-white sm:px-10 md:px-14">Reservation API test · <span className="inline-block">10 concurrent requests, 1 booking</span></p>
+        <div className="hero-results relative mb-2 px-6 sm:px-10 md:px-14">
+          <a href="#reborn-study">Reborn · 100 hits in the top 150 <span aria-hidden="true">↘</span></a>
+          <a href="#reservation-study">Reservation API · 10 requests, 1 room, 1 booking <span aria-hidden="true">↘</span></a>
+        </div>
         <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6 pb-8 sm:px-10 md:px-14">
           <p
             data-intro

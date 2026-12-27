@@ -70,6 +70,21 @@ body {
   font-size: clamp(.84rem, 1.2vw, 1rem);
   text-wrap: balance;
 }
+.hero-results { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.hero-results a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  color: white;
+  font-size: clamp(.8rem, 2.8vw, .9rem);
+  font-weight: 600;
+  text-shadow: 0 1px 5px #000;
+}
+.hero-results span { color: var(--cyan); }
+.hero-results a:hover { text-decoration: underline; text-underline-offset: .3rem; }
+.content-section article > * { min-width: 0; }
+.content-section details[id] { scroll-margin-top: 1rem; }
 .content-section {
   position: relative;
   margin: auto;
@@ -94,15 +109,17 @@ body {
   padding-block: 2rem;
   border-top: 1px solid #ffffff26;
 }
-#projects article:first-of-type {
+#projects article {
   padding: clamp(1.35rem, 4vw, 3rem);
+  border: 0;
+}
+#projects .featured article {
   border: 1px solid #ffb45466;
   border-radius: 1.25rem;
   background: linear-gradient(120deg,#241911ed,#10121cf5 65%);
-  margin-bottom: 1.5rem;
   font-size: 1.1rem;
 }
-#projects article:first-of-type h3 { font-size: clamp(2rem, 3vw, 2.6rem); }
+#projects .featured h3 { font-size: clamp(2rem, 3vw, 2.6rem); }
 .detail, dt { color: #ffbd70; font: .88rem/1.6 "JetBrains Mono", monospace; }
 .content-section p + p, dl div + div { margin-top: 1rem; }
 .result { border-left: 2px solid var(--gold); padding-left: 1rem; color: var(--text); }
@@ -118,7 +135,16 @@ a.primary {
   font-weight: 600;
 }
 a.primary:hover { background: #ffc078; }
-#about img { width: 9rem; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin-bottom: 1rem; }
+#about .flip-card { height: auto; }
+#about .flip-card__rotor { position: relative; display: grid; }
+#about .flip-card__face { grid-area: 1 / 1; }
+#about .flip-card__face--back { position: relative; min-height: 550px; }
+#about .flip-card__back-content { font-size: .9rem; line-height: 1.5; }
+#about h2 { font-size: 1.6rem; margin-bottom: .65rem; }
+#about h2 + p { margin-bottom: 1.25rem; }
+#about dl div + div { margin-top: .6rem; }
+#about dt, #about dd { display: inline; }
+#about dt { margin-right: .35rem; }
 #experience .split { grid-template-columns: 1fr 1fr; }
 #contact { border-top: 1px solid #ffffff26; }
 @media (max-width: 760px) {

@@ -79,7 +79,7 @@
   color: white;
 }
 .study input { accent-color: #ffb454; }
-.study label:has(:checked), .study [aria-pressed=true] { background: #332518; border-color: #ffb454; }
+.study label:has(input:checked), .study [aria-pressed=true] { background: #332518; border-color: #ffb454; }
 .study .run { background: #ffb454; color: #160e03; }
 .study button:disabled { opacity: .55; cursor: default; }
 .study button:enabled:hover, .study label:hover { border-color: var(--cyan); }

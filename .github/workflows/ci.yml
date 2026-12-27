@@ -1,0 +1,55 @@
+name: Portfolio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Portfolio build and ML checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node ml/check.mjs
+      - run: npm run build
+
+  reservation-api:
+    name: Reservation API · PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: api-source/reservation-api
+        shell: bash
+    steps:
+      - name: Check out the reviewed Reservation API revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: apoorv-git-code/reservation-api
+          ref: 26bb5beaa92e0e593e87cb9b20cf00365e534338
+          path: api-source
+          persist-credentials: false
+      - name: Run the PostgreSQL suite and require the concurrency test
+        run: |
+          log="$RUNNER_TEMP/booking-tests.log"
+          docker compose --profile test run --rm test 2>&1 | tee "$log"
+          # Django reports success even when SQLite skips the row-lock test.
+          grep -Eq '^test_parallel_requests_for_one_room_book_it_exactly_once .*ok$' "$log"
+      - name: Clean up the test database
+        if: always()
+        run: docker compose --profile test down --volumes --remove-orphans
