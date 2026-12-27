@@ -1,7 +1,15 @@
 import { useState } from "react"
 import { ArrowUpRight, ChevronDown, ShieldCheck } from "lucide-react"
+import report from "../../benchmarks/caretrace/results.json"
+import local from "../../benchmarks/caretrace/ollama.json"
 
 const repo = "https://github.com/apoorv-git-code/Quanta-CareTrace"
+const evaluation = "https://github.com/apoorv-git-code/Portfolio/tree/main/benchmarks/caretrace"
+const conditions = [
+  ["Llama 3.2 3B", local.errors.raw],
+  ["Rules alone", local.errors.rules],
+  ["Llama + rules", local.errors.combined],
+] as const
 
 const scenarios = [
   {
@@ -41,6 +49,46 @@ export function CareTraceStudy() {
           Ollama. The verifier can flag a concern, but the backend checks it against the
           patient’s records. The rules still run when both providers are offline.
         </p>
+        <h4 className="mt-7">What broke when I tested the verifier</h4>
+        <p>
+          I labelled {report.needRevision} of {report.cases} synthetic drafts for revision.
+          I compared the local model’s verdict with the rules alone and the combined decision.
+          The median local CPU request took {(local.medianMs / 1000).toFixed(2)} seconds.
+        </p>
+        <table className="my-5 w-full text-right text-sm tabular-nums">
+          <caption className="sr-only">Verifier errors on the same synthetic drafts</caption>
+          <thead className="text-[#ffbe75]">
+            <tr>
+              <th scope="col" className="py-2 text-left">Verifier</th>
+              <th scope="col" className="px-2">Misses</th>
+              <th scope="col">False alerts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {conditions.map(([label, errors]) => (
+              <tr key={label} className="border-t border-white/15">
+                <th scope="row" className="py-2 text-left font-normal">{label}</th>
+                <td className="px-2">{errors.missed}</td>
+                <td>{errors.falseAlerts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          The rules alone made the fewest errors here. Adding Llama introduced a false alert
+          on a draft that already documented a block. All three approaches missed a paraphrased
+          order and flagged a sentence that explicitly negated it.
+        </p>
+        <p>
+          I also simulated five provider conditions, including both providers timing out.
+          All {report.cases} cases retrieved only their own evidence. A separate check blocked
+          all {report.blockedCandidates} expected candidates. None were issued.
+          These software tests don’t establish clinical safety.
+        </p>
+        <div className="evidence">
+          <a href={evaluation}>Reproduce the evaluation <ArrowUpRight aria-hidden size={15} /></a>
+          <a href="https://github.com/apoorv-git-code/Portfolio/blob/main/benchmarks/caretrace/ollama.json">Per-case results <ArrowUpRight aria-hidden size={15} /></a>
+        </div>
         <figure>
           <a href="/caretrace.png" aria-label="Open the full CareTrace dashboard screenshot">
             <img src="/caretrace.png" width="1440" height="970" loading="lazy" className="rounded-xl"

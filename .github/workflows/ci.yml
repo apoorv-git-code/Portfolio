@@ -28,6 +28,56 @@ jobs:
       - run: node ml/check.mjs
       - run: npm run build
 
+  model:
+    name: Retrain and compare every test prediction
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 -m venv /tmp/hotel
+      - run: /tmp/hotel/bin/pip install -r ml/requirements.txt
+      - run: curl -fsSL --retry 3 https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv -o /tmp/hotels.csv
+      - run: /tmp/hotel/bin/python ml/train.py /tmp/hotels.csv --verify /tmp/reference.json
+      - run: node ml/check.mjs /tmp/reference.json
+      - run: /tmp/hotel/bin/python ml/drift.py /tmp/hotels.csv
+
+  benchmarks:
+    name: Reproduce agent ranking and offline verification tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: apoorv-git-code/Reborn
+          ref: 60b48517d47b843fc3c30a67703eeb1aa1fdbe7b
+          path: reborn-source
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: apoorv-git-code/Quanta-CareTrace
+          ref: 205c0474bad5055fbed720252e97b6bb4f1f1a8a
+          path: caretrace-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 -r benchmarks/caretrace/requirements.txt
+      - run: python benchmarks/reborn/benchmark.py reborn-source
+      - run: python benchmarks/reborn/sensitivity.py reborn-source
+      - run: python benchmarks/caretrace/evaluate.py caretrace-source --check
+
   reservation-api:
     name: Reservation API · PostgreSQL
     runs-on: ubuntu-latest

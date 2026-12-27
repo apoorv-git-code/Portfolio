@@ -129,7 +129,9 @@ def predict(exported, features):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path, help="Path to the original hotels.csv")
-    data = load(parser.parse_args().csv)
+    parser.add_argument("--verify", type=Path, help="Write test inputs and sklearn scores for JS parity instead of updating artifacts")
+    args = parser.parse_args()
+    data = load(args.csv)
     x_train, y_train = data["train"]
     x_valid, y_valid = data["validation"]
     x_test, y_test = data["test"]
@@ -175,6 +177,9 @@ def main():
         examples=[dict(input=row, score=predict(exported, row)) for row in examples],
         budgets=budgets,
     )
+    if args.verify:
+        args.verify.write_text(json.dumps(dict(threshold=cutoff, rows=x_test.tolist(), scores=expected.tolist())), encoding="utf-8")
+        return
     (OUT / "model.json").write_text(serialized + "\n", encoding="utf-8", newline="\n")
     (OUT / "results.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 

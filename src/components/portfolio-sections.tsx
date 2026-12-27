@@ -24,7 +24,7 @@ const projects = [
     repo: "Quanta-CareTrace",
     stack: "Backend · Team of 4 · SQLite · Gemini / Ollama",
     body: "A language model can miss a conflict or flag one that isn’t there. I built backend checks for prescription drafts, added clinician-only approval and made 20,000 synthetic patient records searchable.",
-    result: "In two synthetic cases, a rule blocked a conflicting draft and prevented a false model alert from changing another patient’s note.",
+    result: "On 16 synthetic drafts, Llama alone missed 2 revisions and raised 4 false alerts. Adding backend checks reduced those counts to 1 and 2. Rules alone made the fewest errors.",
     study: CareTraceStudy,
   },
   {

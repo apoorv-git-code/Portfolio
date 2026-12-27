@@ -51,7 +51,7 @@ For each model, the script picks the validation score cutoff that maximizes F1, 
 | Logistic regression | 0.2767 | 0.629 | 0.466 | 0.864 | 0.606 |
 | Gradient boosting | 0.2801 | 0.635 | 0.466 | 0.902 | 0.614 |
 
-Boosting caught 434 more cancellations than logistic regression at the cost of 527 additional false alarms. Its small ranking advantage on one time window needs validation on fresh data. The model flagged 22,156 bookings (79.9% of the test set), including 11,839 false positives. For a team with limited review capacity, a useful next evaluation would measure precision among the highest-scoring bookings that team could actually review.
+Boosting caught 434 more cancellations than logistic regression at the cost of 527 additional false alarms. Its small ranking advantage on one time window needs validation on fresh data. The model flagged 22,156 bookings (79.9% of the test set), including 11,839 false positives. At a fixed review capacity of 10%, logistic regression had higher precision (53.7%) than gradient boosting (52.2%). The [follow-up comparison](iteration/) evaluates XGBoost with and without market segment, probability recalibration and a separate threshold for short lead times.
 
 ## Where the model struggled
 

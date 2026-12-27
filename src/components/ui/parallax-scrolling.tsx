@@ -250,8 +250,8 @@ export function ParallaxHero({ className }: { className?: string }) {
           style={{ backgroundImage: "linear-gradient(to top, rgba(5,5,10,0.95), rgba(5,5,10,0.62) 58%, transparent)" }}
         />
         <div className="hero-results relative mb-2 px-6 sm:px-10 md:px-14">
-          <a href="#reborn-study">Reborn · 100 hits in the top 150 <span aria-hidden="true">↘</span></a>
-          <a href="#reservation-study">Reservation API · 10 requests, 1 room, 1 booking <span aria-hidden="true">↘</span></a>
+          <a href="#cancellation-study">Try my cancellation prediction model <span aria-hidden="true">↘</span></a>
+          <a href="#reborn-study">Reborn · 100 relevant candidates in the top 150 <span aria-hidden="true">↘</span></a>
         </div>
         <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6 pb-8 sm:px-10 md:px-14">
           <p

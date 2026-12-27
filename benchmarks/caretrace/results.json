@@ -1,0 +1,48 @@
+{
+  "revision": "205c0474bad5055fbed720252e97b6bb4f1f1a8a",
+  "cases": 16,
+  "needRevision": 8,
+  "blockedCandidates": 11,
+  "verifier": {
+    "outage": {
+      "missed": [
+        "paraphrase"
+      ],
+      "falseAlerts": [
+        "negated"
+      ]
+    },
+    "no": {
+      "missed": [
+        "paraphrase"
+      ],
+      "falseAlerts": [
+        "negated"
+      ]
+    },
+    "yes": {
+      "missed": [],
+      "falseAlerts": [
+        "negated",
+        "blocked",
+        "allergy"
+      ]
+    },
+    "failover": {
+      "missed": [
+        "paraphrase"
+      ],
+      "falseAlerts": [
+        "negated"
+      ]
+    },
+    "malformed": {
+      "missed": [
+        "paraphrase"
+      ],
+      "falseAlerts": [
+        "negated"
+      ]
+    }
+  }
+}

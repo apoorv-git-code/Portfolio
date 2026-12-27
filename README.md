@@ -27,7 +27,9 @@ The About card flips on click, swipe, Enter or Space. Project cards stack during
 
 The [hotel cancellation experiment](ml/README.md) includes the dataset source, rerun instructions, temporal split, evaluation and limitations. The interactive demo runs locally in the browser. The optional score verification link calls the deployed Vercel function in `api/predict.js`.
 
-Reborn links to the agent repository and resume results. CareTrace illustrates two synthetic cases and includes a local dashboard screenshot. The HotelOS walkthrough uses illustrative dates without creating reservations.
+The [Reborn benchmark](benchmarks/reborn/) runs the final agent against synthetic profiles. Its results are separate from the competition score. The [CareTrace suite](benchmarks/caretrace/) tests the backend with fictional records and controlled provider failures. The HotelOS walkthrough uses illustrative dates without creating reservations.
+
+See the [XGBoost comparison](ml/iteration/) for the second experiment and the [inference notes](ml/OPERATIONS.md) for the training check, input drift, HTTP measurements and rollback procedure.
 
 ## Reservation API case study
 

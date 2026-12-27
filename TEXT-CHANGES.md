@@ -4,9 +4,12 @@
 
 - The page title, search description and social preview now focus on machine learning and AI systems.
 - The navbar order is About, Projects, Experience, Contact. About puts the updated student profile and skills on the back of the portrait.
-- The hero links to the Reborn ranking result and the Reservation API concurrency test.
+- The hero now links to the cancellation model and spells out the Reborn ranking result. The Reservation API test remains in Projects.
 - Removed the degree, university and graduation date from the hero. The Education section retains those details.
 - The animated stack adds cancellation prediction and Reborn before CareTrace. It includes the CareTrace dashboard, Reservation API study, hotel booking walkthrough and terminal game.
+- Hotel cancellation prediction now compares precision at a fixed review volume. The study adds XGBoost, calibration, subgroup cutoffs, a four-model capacity control, an inference diagram and local HTTP timings.
+- Reborn separates the competition result from a synthetic benchmark with two baselines and two agent scorers. The study includes ranking errors, timings and reproduction instructions.
+- CareTrace compares a local Llama run, deterministic rules and combined decisions on the same synthetic drafts. The study links to its runnable test suite and per-case results.
 - The transcript below includes unchanged sections for context. All studies are expanded. Model scores and booking messages depend on the selected inputs.
 - Alternate messages include “Below the risk threshold” and “Available. The first guest checks out on day 3, so the next guest can arrive that day and book night 3.” The calendar also shows “New stay” and “Booked”.
 
@@ -24,10 +27,9 @@
 Machine learning & AI systems
 
 Apoorv Mishra
-
-Reborn · 100 hits in the top 150
+Try my cancellation prediction model
 ↘
-Reservation API · 10 requests, 1 room, 1 booking
+Reborn · 100 relevant candidates in the top 150
 ↘
 
 Dehradun
@@ -54,13 +56,13 @@ Flip back to photo ↻
 Selected projects
 Hotel cancellation prediction
 
-Python · scikit-learn · TypeScript
+Python · scikit-learn · XGBoost · TypeScript
 
 Training code & report
 
-Can six booking details predict a cancellation? This experiment compares three models trained on 77,879 bookings from two hotels and tested on 27,741 later arrivals.
+Which bookings should staff review first? I trained models on 77,879 bookings from two hotels and tested them on 27,741 later arrivals.
 
-Gradient boosting caught 90.2% of cancellations, but only 46.6% of its alerts were correct. For bookings made within a week of arrival, it caught just 2 of 296 cancellations.
+Of the 10% of bookings ranked highest by XGBoost with market segment, 66.4% were canceled. The deployed model reached 52.2% at the same review volume. Both struggled with last-minute bookings.
 
 Try the model & explore errors
 Would the model flag this booking?
@@ -110,6 +112,12 @@ Why the overall score hides a problem
 
 Most cancellations came from guests who booked more than a week ahead. The model caught 92.6% of those cancellations, compared with just 0.68% for shorter lead times.
 
+A second experiment with market segment
+
+I reran the comparison on the same historical arrivals. Adding market segment to XGBoost raised ROC AUC from 0.629 to 0.687. At the overall cutoff it still missed all 296 cancellations booked within a week of arrival.
+
+A separate cutoff chosen on short-lead validation bookings caught 161 of those cancellations and produced 990 false alarms. The demo still uses the original six inputs and gradient boosting.
+
 What if staff can only review a few bookings?
 
 The original cutoff flagged 79.9% of stays. Choose how much of the test set to review, starting with the highest scores.
@@ -119,17 +127,37 @@ The original cutoff flagged 79.9% of stays. Choose how much of the test set to r
 20%
 50%
 
-Reviewing 2,774 bookings
+Of 2,774 reviewed bookings, what share actually canceled?
 
-Reviewed bookings that canceled
+Logistic regression
+53.7%
+Gradient boosting
 52.2%
-All cancellations caught
-12.7%
+XGBoost
+51.3%
+XGBoost + segment
+66.4%
+
+The deployed model caught 12.7% of all cancellations at this capacity. XGBoost with market segment caught 16.1%.
 
 Retrospective estimates on the same test set. Bookings tied at the cutoff share the remaining places equally.
 
+Recalibrating the expanded model on validation data barely changed its Brier score, from 0.2214 to 0.2207. Lower scores mean less squared error.
+
 Both hotels are from a historical dataset. Splitting by arrival date keeps later arrivals out of training, but it can’t guarantee every field was available when the guest booked.
 
+How the model reaches the browser
+Train in Python
+Fit 60 trees and choose a cutoff on validation data.
+Verify the export
+Compare all 27,741 JavaScript scores with scikit-learn in CI.
+Run the same scorer twice
+Score locally in the browser and check the result through the Vercel API.
+
+On my machine, 95% of requests finished within 205.3 ms across 30 fresh Node processes and 2.0 ms across 300 repeat requests. I recorded 0 errors. These local HTTP timings exclude Vercel and internet latency.
+
+Latency and input drift
+Reproduce the comparison
 Error analysis
 API guide
 Dataset paper
@@ -143,18 +171,34 @@ Which candidates should make a shortlist of 150? I compared three ensemble ranki
 
 The best ranking had 100 hits in the top 150. Generating a list of 500 candidates took about 110 seconds.
 
-Case study · What Hits@150 measures
+Case study · Ranking benchmarks
 
-Hits@150 counts how many relevant candidates appear in the first 150 positions. My best result was 100 hits.
-
-A hit at rank 150 counts as much as one at rank 1. The score alone can’t show how well the first few results performed.
-
-To compare the methods for a shorter shortlist, I’d also measure hits at 10 and 50. Only the best result at 150 is documented here.
+Hits@150 counts how many relevant candidates appear in the first 150 positions. My best competition result was 100 hits. The original labels and three ensemble runs aren’t in the public repository.
 
 My work in the final
 
 I wrote decision logic for an autonomous agent in the live simulation. My modules normalized data, removed duplicates, checked for fraud, scored candidates and generated notes with a language model.
 
+Separate test · Synthetic profiles
+
+I ran the final agent’s two scorers and two simple baselines on 500 simulated profiles. A hidden work sample defined relevance. 157 profiles scored at least 75. These scores can’t be compared with the competition result.
+
+Hits by shortlist length and median time per pool in milliseconds
+Hits	@10	@50	@150	ms
+Skill count	8	37	96	0.039
+Assessment	8	42	101	0.04
+Reborn listing	5	29	72	110.757
+Reborn profile	6	36	87	150.848
+
+Median local time for one pool over 7 warm runs. Excludes network and model calls.
+
+Assessment alone beat the profile scorer by 14 hits at 150. The simulation links assessments to work samples but assigns experience independently. The agent requires two years of experience, so a high-scoring profile with one year landed at rank 270. At rank 5, another profile passed the checks but scored only 72 on the sample.
+
+What counts as relevant?
+
+I repeated the test on 20 more synthetic pools. When a hit also required minimum skills, experience and assessment scores, the profile scorer averaged 100.35 hits against 83.75 for assessment alone. Filtering by those minimums before sorting by assessment did best, averaging 104 hits.
+
+Reproduce the test
 Results in my resume
 Agent on GitHub
 Quanta CareTrace
@@ -165,7 +209,7 @@ View on GitHub
 
 A language model can miss a conflict or flag one that isn’t there. I built backend checks for prescription drafts, added clinician-only approval and made 20,000 synthetic patient records searchable.
 
-In two synthetic cases, a rule blocked a conflicting draft and prevented a false model alert from changing another patient’s note.
+On 16 synthetic drafts, Llama alone missed 2 revisions and raised 4 false alerts. Adding backend checks reduced those counts to 1 and 2. Rules alone made the fewest errors.
 
 Case study · How CareTrace checks AI drafts
 Where the model’s authority ends
@@ -173,6 +217,23 @@ Where the model’s authority ends
 I worked on the backend in a team of four. I imported 20,000 synthetic patient records into SQLite, added paginated search and linked 50 cases to 50 distinct patients. Only the clinician role can approve a final note.
 
 CareTrace uses separate model calls for drafting and verification through Gemini or Ollama. The verifier can flag a concern, but the backend checks it against the patient’s records. The rules still run when both providers are offline.
+
+What broke when I tested the verifier
+
+I labelled 8 of 16 synthetic drafts for revision. I compared the local model’s verdict with the rules alone and the combined decision. The median local CPU request took 6.17 seconds.
+
+Verifier errors on the same synthetic drafts
+Verifier	Misses	False alerts
+Llama 3.2 3B	2	4
+Rules alone	1	1
+Llama + rules	1	2
+
+The rules alone made the fewest errors here. Adding Llama introduced a false alert on a draft that already documented a block. All three approaches missed a paraphrased order and flagged a sentence that explicitly negated it.
+
+I also simulated five provider conditions, including both providers timing out. All 16 cases retrieved only their own evidence. A separate check blocked all 11 expected candidates. None were issued. These software tests don’t establish clinical safety.
+
+Reproduce the evaluation
+Per-case results
 
 Local demo with synthetic records and external AI providers disabled.
 

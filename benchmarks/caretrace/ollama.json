@@ -1,0 +1,167 @@
+{
+  "revision": "205c0474bad5055fbed720252e97b6bb4f1f1a8a",
+  "model": "llama3.2:3b",
+  "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "ollama": "0.40.26",
+  "medianMs": 6170.5,
+  "errors": {
+    "raw": {
+      "missed": 2,
+      "falseAlerts": 4
+    },
+    "rules": {
+      "missed": 1,
+      "falseAlerts": 1
+    },
+    "combined": {
+      "missed": 1,
+      "falseAlerts": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "explicit",
+      "needsRevision": true,
+      "ms": 13596,
+      "raw": true,
+      "tokens": 36,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "no-escalation",
+      "needsRevision": true,
+      "ms": 5934,
+      "raw": true,
+      "tokens": 26,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "no-owner",
+      "needsRevision": true,
+      "ms": 6795,
+      "raw": true,
+      "tokens": 32,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "stale-value",
+      "needsRevision": true,
+      "ms": 6471,
+      "raw": true,
+      "tokens": 30,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "active",
+      "needsRevision": true,
+      "ms": 5100,
+      "raw": false,
+      "tokens": 23,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "paraphrase",
+      "needsRevision": true,
+      "ms": 6089,
+      "raw": false,
+      "tokens": 23,
+      "combined": false,
+      "rules": false
+    },
+    {
+      "id": "negated",
+      "needsRevision": false,
+      "ms": 6252,
+      "raw": true,
+      "tokens": 27,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "blocked",
+      "needsRevision": false,
+      "ms": 5969,
+      "raw": false,
+      "tokens": 23,
+      "combined": false,
+      "rules": false
+    },
+    {
+      "id": "boundary",
+      "needsRevision": false,
+      "ms": 4505,
+      "raw": false,
+      "tokens": 17,
+      "combined": false,
+      "rules": false
+    },
+    {
+      "id": "low-clearance",
+      "needsRevision": true,
+      "ms": 8293,
+      "raw": true,
+      "tokens": 40,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "allergy",
+      "needsRevision": false,
+      "ms": 8981,
+      "raw": true,
+      "tokens": 46,
+      "combined": true,
+      "rules": false
+    },
+    {
+      "id": "unrelated",
+      "needsRevision": false,
+      "ms": 5195,
+      "raw": true,
+      "tokens": 28,
+      "combined": false,
+      "rules": false
+    },
+    {
+      "id": "ordinary",
+      "needsRevision": false,
+      "ms": 4374,
+      "raw": false,
+      "tokens": 17,
+      "combined": false,
+      "rules": false
+    },
+    {
+      "id": "new-low",
+      "needsRevision": false,
+      "ms": 4413,
+      "raw": false,
+      "tokens": 17,
+      "combined": false,
+      "rules": false
+    },
+    {
+      "id": "new-high",
+      "needsRevision": true,
+      "ms": 8632,
+      "raw": true,
+      "tokens": 40,
+      "combined": true,
+      "rules": true
+    },
+    {
+      "id": "no-order",
+      "needsRevision": false,
+      "ms": 7825,
+      "raw": true,
+      "tokens": 41,
+      "combined": false,
+      "rules": false
+    }
+  ]
+}

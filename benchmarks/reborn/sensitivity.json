@@ -1,0 +1,318 @@
+{
+  "averages": {
+    "assessment": {
+      "sample": 105.95,
+      "sampleAndMinimums": 83.75
+    },
+    "profile": {
+      "sample": 100.35,
+      "sampleAndMinimums": 100.35
+    },
+    "filteredAssessment": {
+      "sample": 104,
+      "sampleAndMinimums": 104
+    }
+  },
+  "runs": [
+    {
+      "seed": 2030,
+      "assessment": {
+        "sample": 113,
+        "sampleAndMinimums": 90
+      },
+      "profile": {
+        "sample": 107,
+        "sampleAndMinimums": 107
+      },
+      "filteredAssessment": {
+        "sample": 109,
+        "sampleAndMinimums": 109
+      }
+    },
+    {
+      "seed": 2031,
+      "assessment": {
+        "sample": 111,
+        "sampleAndMinimums": 89
+      },
+      "profile": {
+        "sample": 105,
+        "sampleAndMinimums": 105
+      },
+      "filteredAssessment": {
+        "sample": 111,
+        "sampleAndMinimums": 111
+      }
+    },
+    {
+      "seed": 2032,
+      "assessment": {
+        "sample": 101,
+        "sampleAndMinimums": 75
+      },
+      "profile": {
+        "sample": 96,
+        "sampleAndMinimums": 96
+      },
+      "filteredAssessment": {
+        "sample": 95,
+        "sampleAndMinimums": 95
+      }
+    },
+    {
+      "seed": 2033,
+      "assessment": {
+        "sample": 111,
+        "sampleAndMinimums": 94
+      },
+      "profile": {
+        "sample": 106,
+        "sampleAndMinimums": 106
+      },
+      "filteredAssessment": {
+        "sample": 108,
+        "sampleAndMinimums": 108
+      }
+    },
+    {
+      "seed": 2034,
+      "assessment": {
+        "sample": 101,
+        "sampleAndMinimums": 78
+      },
+      "profile": {
+        "sample": 99,
+        "sampleAndMinimums": 99
+      },
+      "filteredAssessment": {
+        "sample": 101,
+        "sampleAndMinimums": 101
+      }
+    },
+    {
+      "seed": 2035,
+      "assessment": {
+        "sample": 112,
+        "sampleAndMinimums": 94
+      },
+      "profile": {
+        "sample": 103,
+        "sampleAndMinimums": 103
+      },
+      "filteredAssessment": {
+        "sample": 110,
+        "sampleAndMinimums": 110
+      }
+    },
+    {
+      "seed": 2036,
+      "assessment": {
+        "sample": 104,
+        "sampleAndMinimums": 81
+      },
+      "profile": {
+        "sample": 100,
+        "sampleAndMinimums": 100
+      },
+      "filteredAssessment": {
+        "sample": 104,
+        "sampleAndMinimums": 104
+      }
+    },
+    {
+      "seed": 2037,
+      "assessment": {
+        "sample": 104,
+        "sampleAndMinimums": 86
+      },
+      "profile": {
+        "sample": 99,
+        "sampleAndMinimums": 99
+      },
+      "filteredAssessment": {
+        "sample": 102,
+        "sampleAndMinimums": 102
+      }
+    },
+    {
+      "seed": 2038,
+      "assessment": {
+        "sample": 104,
+        "sampleAndMinimums": 78
+      },
+      "profile": {
+        "sample": 98,
+        "sampleAndMinimums": 98
+      },
+      "filteredAssessment": {
+        "sample": 101,
+        "sampleAndMinimums": 101
+      }
+    },
+    {
+      "seed": 2039,
+      "assessment": {
+        "sample": 117,
+        "sampleAndMinimums": 91
+      },
+      "profile": {
+        "sample": 105,
+        "sampleAndMinimums": 105
+      },
+      "filteredAssessment": {
+        "sample": 113,
+        "sampleAndMinimums": 113
+      }
+    },
+    {
+      "seed": 2040,
+      "assessment": {
+        "sample": 108,
+        "sampleAndMinimums": 84
+      },
+      "profile": {
+        "sample": 102,
+        "sampleAndMinimums": 102
+      },
+      "filteredAssessment": {
+        "sample": 105,
+        "sampleAndMinimums": 105
+      }
+    },
+    {
+      "seed": 2041,
+      "assessment": {
+        "sample": 99,
+        "sampleAndMinimums": 74
+      },
+      "profile": {
+        "sample": 82,
+        "sampleAndMinimums": 82
+      },
+      "filteredAssessment": {
+        "sample": 87,
+        "sampleAndMinimums": 87
+      }
+    },
+    {
+      "seed": 2042,
+      "assessment": {
+        "sample": 100,
+        "sampleAndMinimums": 74
+      },
+      "profile": {
+        "sample": 102,
+        "sampleAndMinimums": 102
+      },
+      "filteredAssessment": {
+        "sample": 104,
+        "sampleAndMinimums": 104
+      }
+    },
+    {
+      "seed": 2043,
+      "assessment": {
+        "sample": 104,
+        "sampleAndMinimums": 85
+      },
+      "profile": {
+        "sample": 101,
+        "sampleAndMinimums": 101
+      },
+      "filteredAssessment": {
+        "sample": 108,
+        "sampleAndMinimums": 108
+      }
+    },
+    {
+      "seed": 2044,
+      "assessment": {
+        "sample": 115,
+        "sampleAndMinimums": 92
+      },
+      "profile": {
+        "sample": 108,
+        "sampleAndMinimums": 108
+      },
+      "filteredAssessment": {
+        "sample": 110,
+        "sampleAndMinimums": 110
+      }
+    },
+    {
+      "seed": 2045,
+      "assessment": {
+        "sample": 95,
+        "sampleAndMinimums": 69
+      },
+      "profile": {
+        "sample": 87,
+        "sampleAndMinimums": 87
+      },
+      "filteredAssessment": {
+        "sample": 90,
+        "sampleAndMinimums": 90
+      }
+    },
+    {
+      "seed": 2046,
+      "assessment": {
+        "sample": 110,
+        "sampleAndMinimums": 89
+      },
+      "profile": {
+        "sample": 105,
+        "sampleAndMinimums": 105
+      },
+      "filteredAssessment": {
+        "sample": 106,
+        "sampleAndMinimums": 106
+      }
+    },
+    {
+      "seed": 2047,
+      "assessment": {
+        "sample": 109,
+        "sampleAndMinimums": 88
+      },
+      "profile": {
+        "sample": 99,
+        "sampleAndMinimums": 99
+      },
+      "filteredAssessment": {
+        "sample": 106,
+        "sampleAndMinimums": 106
+      }
+    },
+    {
+      "seed": 2048,
+      "assessment": {
+        "sample": 98,
+        "sampleAndMinimums": 77
+      },
+      "profile": {
+        "sample": 103,
+        "sampleAndMinimums": 103
+      },
+      "filteredAssessment": {
+        "sample": 103,
+        "sampleAndMinimums": 103
+      }
+    },
+    {
+      "seed": 2049,
+      "assessment": {
+        "sample": 103,
+        "sampleAndMinimums": 87
+      },
+      "profile": {
+        "sample": 100,
+        "sampleAndMinimums": 100
+      },
+      "filteredAssessment": {
+        "sample": 107,
+        "sampleAndMinimums": 107
+      }
+    }
+  ]
+}

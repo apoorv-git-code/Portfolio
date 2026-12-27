@@ -1,0 +1,92 @@
+{
+  "seed": 2029,
+  "size": 500,
+  "relevant": 157,
+  "rows": [
+    {
+      "name": "Skill count",
+      "hits": [
+        8,
+        37,
+        96
+      ],
+      "medianMs": 0.039
+    },
+    {
+      "name": "Assessment",
+      "hits": [
+        8,
+        42,
+        101
+      ],
+      "medianMs": 0.04
+    },
+    {
+      "name": "Reborn listing",
+      "hits": [
+        5,
+        29,
+        72
+      ],
+      "medianMs": 110.757
+    },
+    {
+      "name": "Reborn profile",
+      "hits": [
+        6,
+        36,
+        87
+      ],
+      "medianMs": 150.848
+    }
+  ],
+  "repeats": 7,
+  "python": "3.11.6",
+  "os": "Windows",
+  "falsePositive": {
+    "index": 166,
+    "rank": 5,
+    "sample": 72,
+    "skills": [
+      "Python",
+      "SQL",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "experience_years": 2,
+    "city": "Dehradun",
+    "assessment_score": 92,
+    "detail": {
+      "points": 81.84,
+      "confidence": 0.6375,
+      "eligible": true,
+      "reasons": [],
+      "fraud_risk": 0.15
+    }
+  },
+  "missed": {
+    "index": 405,
+    "rank": 270,
+    "sample": 115,
+    "skills": [
+      "Python",
+      "SQL",
+      "Docker",
+      "Linux",
+      "Git"
+    ],
+    "experience_years": 1,
+    "city": "Delhi",
+    "assessment_score": 82,
+    "detail": {
+      "points": 57.64,
+      "confidence": 0.6375,
+      "eligible": false,
+      "reasons": [
+        "exp_below_min"
+      ],
+      "fraud_risk": 0.15
+    }
+  }
+}
