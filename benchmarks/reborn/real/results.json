@@ -1,0 +1,167 @@
+{
+  "vacancies": 686,
+  "pairs": 18364,
+  "positives": 1464,
+  "metrics": {
+    "overlap": {
+      "precision": 0.1139942,
+      "recall": 0.2753789,
+      "ndcg": 0.2059774,
+      "fill": 1.0
+    },
+    "bm25": {
+      "precision": 0.1166181,
+      "recall": 0.285613,
+      "ndcg": 0.2158096,
+      "fill": 1.0
+    },
+    "lsa": {
+      "precision": 0.1201166,
+      "recall": 0.2926967,
+      "ndcg": 0.2218785,
+      "fill": 1.0
+    },
+    "hybrid": {
+      "precision": 0.1189504,
+      "recall": 0.2894436,
+      "ndcg": 0.2172862,
+      "fill": 1.0
+    },
+    "reborn": {
+      "precision": 0.1250729,
+      "recall": 0.2981762,
+      "ndcg": 0.2210331,
+      "fill": 1.0
+    },
+    "bm25_allow_unknown": {
+      "precision": 0.119242,
+      "recall": 0.289425,
+      "ndcg": 0.2176137,
+      "fill": 0.9994169
+    },
+    "bm25_require_known": {
+      "precision": 0.1221574,
+      "recall": 0.2965922,
+      "ndcg": 0.2224599,
+      "fill": 0.9860058
+    }
+  },
+  "sensitivity": {
+    "random_expected_precision": 0.1072037,
+    "precision_including_zero_positive_pools": {
+      "overlap": 0.0632686,
+      "bm25": 0.0647249,
+      "lsa": 0.0666667,
+      "hybrid": 0.0660194,
+      "reborn": 0.0694175,
+      "bm25_allow_unknown": 0.0661812,
+      "bm25_require_known": 0.0677994
+    },
+    "tie_averaged_reborn_minus_bm25": {
+      "delta": 0.004673,
+      "ci95": [
+        -0.0039075,
+        0.0136116
+      ]
+    },
+    "strict_vs_allow_vacancies": {
+      "more_hits": 16,
+      "same_hits": 663,
+      "fewer_hits": 7
+    }
+  },
+  "tie_averaged_precision": {
+    "overlap": 0.109815,
+    "bm25": 0.1167535,
+    "lsa": 0.1201513,
+    "hybrid": 0.1189685,
+    "reborn": 0.1214265
+  },
+  "precision_difference_vs_bm25": {
+    "overlap": {
+      "delta": -0.0026239,
+      "ci95": [
+        -0.009621,
+        0.0046647
+      ]
+    },
+    "lsa": {
+      "delta": 0.0034985,
+      "ci95": [
+        -0.0046647,
+        0.0119534
+      ]
+    },
+    "hybrid": {
+      "delta": 0.0023324,
+      "ci95": [
+        -0.0020408,
+        0.0067055
+      ]
+    },
+    "reborn": {
+      "delta": 0.0084548,
+      "ci95": [
+        -0.0008819,
+        0.0180758
+      ]
+    },
+    "bm25_allow_unknown": {
+      "delta": 0.0026239,
+      "ci95": [
+        -0.0014577,
+        0.0067055
+      ]
+    },
+    "bm25_require_known": {
+      "delta": 0.0055394,
+      "ci95": [
+        0.0005831,
+        0.0104956
+      ]
+    }
+  },
+  "strict_minus_allow_unknown": {
+    "delta": 0.0029155,
+    "ci95": [
+      -0.0,
+      0.0058309
+    ]
+  },
+  "audit": {
+    "jobs": 6011,
+    "candidates": 37554,
+    "applications": 42288,
+    "linked_jobs": 4116,
+    "distinct_pairs": 41308,
+    "large_pools": 1236,
+    "large_pool_pairs": 31637,
+    "jobs_missing_experience": 481,
+    "empty_queries": 2,
+    "unknown_contract": 1730,
+    "mismatch": 1424,
+    "empty_profiles": 978,
+    "missing_experience": 15670,
+    "unverified_experience": 15670,
+    "both_missing_experience": 10376,
+    "eligible": 568,
+    "bm25_cutoff_ties": 118,
+    "reborn_cutoff_ties": 500,
+    "ineligible_backfills": 2981,
+    "overlap_hits": 391,
+    "overlap_empty": 0,
+    "bm25_hits": 400,
+    "bm25_empty": 0,
+    "lsa_hits": 412,
+    "lsa_empty": 0,
+    "hybrid_hits": 408,
+    "hybrid_empty": 0,
+    "reborn_hits": 429,
+    "reborn_empty": 0,
+    "bm25_allow_unknown_hits": 409,
+    "bm25_allow_unknown_empty": 2,
+    "bm25_require_known_hits": 419,
+    "bm25_require_known_empty": 48,
+    "distinct_selected_candidates": 13883
+  }
+}

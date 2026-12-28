@@ -1,0 +1,72 @@
+{
+  "vacancies": 686,
+  "pairs": 18364,
+  "positives": 1464,
+  "metrics": {
+    "overlap": {
+      "precision": 0.1139942,
+      "recall": 0.2753789,
+      "ndcg": 0.2059774,
+      "fill": 1.0
+    },
+    "bm25": {
+      "precision": 0.1166181,
+      "recall": 0.285613,
+      "ndcg": 0.2158096,
+      "fill": 1.0
+    },
+    "lsa": {
+      "precision": 0.1201166,
+      "recall": 0.2926967,
+      "ndcg": 0.2218785,
+      "fill": 1.0
+    },
+    "hybrid": {
+      "precision": 0.1189504,
+      "recall": 0.2894436,
+      "ndcg": 0.2172862,
+      "fill": 1.0
+    },
+    "reborn": {
+      "precision": 0.1250729,
+      "recall": 0.2981762,
+      "ndcg": 0.2210331,
+      "fill": 1.0
+    },
+    "bm25_allow_unknown": {
+      "precision": 0.119242,
+      "recall": 0.289425,
+      "ndcg": 0.2176137,
+      "fill": 0.9994169
+    },
+    "bm25_require_known": {
+      "precision": 0.1221574,
+      "recall": 0.2965922,
+      "ndcg": 0.2224599,
+      "fill": 0.9860058
+    }
+  },
+  "precision_difference_vs_bm25": {
+    "reborn": {
+      "delta": 0.0084548,
+      "ci95": [
+        -0.0008819,
+        0.0180758
+      ]
+    },
+    "bm25_allow_unknown": {
+      "delta": 0.0026239,
+      "ci95": [
+        -0.0014577,
+        0.0067055
+      ]
+    },
+    "bm25_require_known": {
+      "delta": 0.0055394,
+      "ci95": [
+        0.0005831,
+        0.0104956
+      ]
+    }
+  }
+}

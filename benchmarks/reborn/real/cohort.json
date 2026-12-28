@@ -1,0 +1,46 @@
+{
+  "selected": {
+    "candidates_in_multiple_jobs": 2981,
+    "jobs": 686,
+    "jobs_missing_experience": 481,
+    "jobs_without_skills": 2,
+    "mixed_label_pairs": 16,
+    "pairs": 18364,
+    "pairs_missing_experience": 15670,
+    "pairs_missing_profile_date": 2087,
+    "pairs_profile_created_after_job": 7720,
+    "pairs_with_accepted_offer": 304,
+    "pairs_without_skills": 978,
+    "positives": 1464,
+    "positives_without_first_interview": 93,
+    "repeated_pairs": 395,
+    "strict_empty_slots": 48,
+    "strict_underfilled_jobs": 15,
+    "unique_candidates": 13883
+  },
+  "selected_contracts": {
+    "match": {
+      "pairs": 15210,
+      "positives": 1325
+    },
+    "mismatch": {
+      "pairs": 1424,
+      "positives": 79
+    },
+    "unknown": {
+      "pairs": 1730,
+      "positives": 60
+    }
+  },
+  "source": {
+    "candidates": 37554,
+    "jobs": 6011,
+    "jobs_below_ten": 2880,
+    "observed_jobs": 4116,
+    "pairs": 41308,
+    "positives": 3121,
+    "remaining_jobs_without_positives": 550,
+    "repeated_pairs": 727,
+    "trajectories": 42288
+  }
+}

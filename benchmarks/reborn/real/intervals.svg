@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 385">
+<rect width="860" height="385" fill="#f7fafc"/>
+<g font-family="Arial,sans-serif" font-size="15" fill="#152e45">
+<text x="20" y="30" font-size="20" font-weight="bold">Precision@5 difference in percentage points</text>
+<text x="20" y="55">Paired 95% intervals against BM25. Last row compares the two contract policies.</text>
+<path d="M200 76V345" stroke="#d4e0eb"/>
+<text x="200" y="368" text-anchor="middle">-1</text>
+<path d="M340 76V345" stroke="#52677a"/>
+<text x="340" y="368" text-anchor="middle">0</text>
+<path d="M480 76V345" stroke="#d4e0eb"/>
+<text x="480" y="368" text-anchor="middle">1</text>
+<path d="M620 76V345" stroke="#d4e0eb"/>
+<text x="620" y="368" text-anchor="middle">2</text>
+<text x="20" y="101">Skill overlap</text>
+<path d="M205.31 96H405.31" stroke="#006963" stroke-width="3"/>
+<circle cx="303.27" cy="96" r="6" fill="#006963"/>
+<text x="654" y="101">-0.26  [-0.96, 0.47]</text>
+<text x="20" y="139">LSA</text>
+<path d="M274.69 134H507.35" stroke="#006963" stroke-width="3"/>
+<circle cx="388.98" cy="134" r="6" fill="#006963"/>
+<text x="654" y="139">+0.35  [-0.47, 1.20]</text>
+<text x="20" y="177">Hybrid</text>
+<path d="M311.43 172H433.88" stroke="#006963" stroke-width="3"/>
+<circle cx="372.65" cy="172" r="6" fill="#006963"/>
+<text x="654" y="177">+0.23  [-0.20, 0.67]</text>
+<text x="20" y="215">Reborn</text>
+<path d="M327.65 210H593.06" stroke="#006963" stroke-width="3"/>
+<circle cx="458.37" cy="210" r="6" fill="#006963"/>
+<text x="654" y="215">+0.85  [-0.09, 1.81]</text>
+<text x="20" y="253">Allow unknown</text>
+<path d="M319.59 248H433.88" stroke="#006963" stroke-width="3"/>
+<circle cx="376.73" cy="248" r="6" fill="#006963"/>
+<text x="654" y="253">+0.26  [-0.15, 0.67]</text>
+<text x="20" y="291">Listed match only</text>
+<path d="M348.16 286H486.94" stroke="#006963" stroke-width="3"/>
+<circle cx="417.55" cy="286" r="6" fill="#006963"/>
+<text x="654" y="291">+0.55  [0.06, 1.05]</text>
+<text x="20" y="329">Listed vs allow</text>
+<path d="M340.00 324H421.63" stroke="#9e4810" stroke-width="3"/>
+<circle cx="380.82" cy="324" r="6" fill="#9e4810"/>
+<text x="654" y="329">+0.29  [0.00, 0.58]</text>
+</g></svg>
