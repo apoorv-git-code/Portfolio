@@ -38,11 +38,18 @@ void main(){
   float d=length(light);
   float grain=hash(gl_FragCoord.xy);
   vec2 f=(pos-fieldPose.xy)/fieldPose.z;
-  vec2 hot=f-vec2(-.31,.42);
-  vec2 cold=f-vec2(.32,-.38);
-  vec3 night=vec3(.015,.021,.036)
-    +vec3(.125,.055,.018)*exp(-2.6*dot(hot,hot))
-    +vec3(.018,.105,.17)*exp(-2.4*dot(cold,cold));
+  vec3 night=vec3(.015,.021,.036);
+  if(fieldPose.w>0. && dot(f,f)<4.){
+    float radius=length(f);
+    float edge=abs(radius-.168);
+    vec3 tint=mix(vec3(.055,.47,1.),vec3(1.,.34,.035),smoothstep(-.5,.5,f.y-f.x));
+    night+=tint*(.17*exp(-radius*radius)+.078*exp(-abs(radius-.96)*9.));
+    // A miniature eclipse with a narrow incandescent rim and a soft corona.
+    float flare=exp(-abs(f.y+.11*f.x)*110.-abs(f.x+.16)*5.);
+    night+=vec3(1.,.37,.072)*(.62*exp(-edge*14.)+flare);
+    night*=smoothstep(.143,.168,radius);
+    night+=vec3(1.,.83,.58)*exp(-edge*185.)*1.8;
+  }
   if(stage.x==0.){
     color=vec4(night+(grain-.5)/255.,1.);
     return;
@@ -85,78 +92,86 @@ void main(){
   color=vec4(rgb+night*fieldPose.w+vec3((grain-.5)/255.),1.);
 }`
 
-// Class samples and the mesh share a curved decision function and camera.
-const decision = common + `
-float boundary(float x,float z){
-  return -.27*sin(3.7*x+.88*z+.18*sin(.32*time))+.18*x
-    +.13*sin(2.9*z-1.6*x+.24*cos(.38*time));
+// Orientation is shared by the solid bands and their trails of embers.
+const orbital = common + `
+mat3 frame(float i){
+  float tilt=.69+.155*i+.115*sin(time*.35+i*2.)+pointer.y*.21;
+  float spin=.53+i*2.07+.21*sin(time*.24+i)+pointer.x*.45+stage.x*1.8;
+  vec2 t=vec2(cos(tilt),sin(tilt)), s=vec2(cos(spin),sin(spin));
+  vec3 axis=vec3(s,0.);
+  vec3 up=vec3(-s.y*t.x,s.x*t.x,t.y);
+  return mat3(axis,up,cross(axis,up));
 }
-vec4 projectField(vec3 p){
-  p.xz=rot(.13+.12*sin(.23*time)+pointer.x*.36)*p.xz;
-  p.yz=rot(.31+.05*cos(.29*time)+pointer.y*.27)*p.yz;
-  p.xy=rot(-.19)*p.xy;
-  float w=1.-p.z*.24;
-  vec2 xy=fieldPose.xy*w+fieldPose.z*p.xy*vec2(1.,.89);
-  return vec4(xy*2./vec2(view.x,1.),-.35*p.z,w);
-}`
+vec4 project(vec3 p){
+  float w=1.-.18*p.z;
+  vec2 xy=fieldPose.xy*w+fieldPose.z*p.xy;
+  return vec4(xy*2./vec2(view.x,1.),-.55*p.z,w);
+}
+float orbitRadius(float i){ return 1.-.195*i+stage.x*i*.52; }
+`
 
-export const sheetVertex = decision + `
-out vec2 coord;
+export const orbitVertex = orbital + `
+out vec3 normal;
+out vec3 world;
+out vec2 uv;
+flat out float band;
 void main(){
-  coord=vec2(float(gl_VertexID%81)/40.-1.,float(gl_VertexID/81)/24.-1.);
-  vec2 p=coord*vec2(1.09,.78);
-  gl_Position=projectField(vec3(p.x,boundary(p.x,p.y),p.y));
+  band=float(gl_InstanceID);
+  float a=float(gl_VertexID/25)*TAU/224.;
+  float b=float(gl_VertexID%25)*TAU/24.;
+  mat3 basis=frame(band);
+  vec3 radial=basis*vec3(cos(a),sin(a),0.);
+  vec2 q=vec2(cos(b),sin(b));
+  vec2 section=sign(q)*sqrt(abs(q))*vec2(.037,.078);
+  world=radial*(orbitRadius(band)+section.x)+basis[2]*section.y;
+  normal=normalize(radial*q.x*q.x*q.x*.078+basis[2]*q.y*q.y*q.y*.037);
+  uv=vec2(a+time*(.24-.2*band)+band, b);
+  gl_Position=project(world);
 }`
 
-export const sheetFragment = common + `
-in vec2 coord;
+export const orbitFragment = common + `
+in vec3 normal;
+in vec3 world;
+in vec2 uv;
+flat in float band;
 out vec4 color;
 void main(){
-  vec2 uv=coord*vec2(16.,10.);
-  vec2 pixel=max(fwidth(uv),vec2(.001));
-  vec2 grid=abs(fract(uv+.5)-.5)/pixel;
-  float line=1.-smoothstep(.05,1.05,min(grid.x,grid.y));
-  float rim=(1.-abs(coord.y))*10./pixel.y;
-  float center=abs(uv.y)/pixel.y;
-  float focus=min(rim,center);
-  float fade=(1.-smoothstep(.78,1.,abs(coord.x)))
-    *(1.-smoothstep(.02,.72,stage.x));
-  vec3 tint=mix(vec3(.18,.72,1.),vec3(1.,.57,.23),smoothstep(-.7,.7,-coord.x));
-  float depth=.65+.35*coord.y;
-  float glint=exp(-abs(coord.x-.74*sin(time*.42))*6.);
-  vec3 light=mix(tint,vec3(.8,.91,1.),.44)*depth*(.048+.46*line)
-    +tint*(.55+.65*glint)*(exp(-focus*focus)+.26*exp(-focus*.27));
-  color=vec4(light*fade,0.);
+  vec3 n=normalize(normal);
+  vec3 v=normalize(vec3(0.,0.,5.55)-world);
+  vec3 r=reflect(-v,n);
+  vec3 tint=band==1. ? vec3(.035,.48,1.) : vec3(1.,.29,.026);
+  float strip=abs(sin(uv.y));
+  float arc=fract(uv.x*12./TAU);
+  float pulse=.58+.42*cos(uv.x*3.);
+  float studio=.025+.19*max(0.,r.y)+1.7*exp(-abs(r.x+.42)*16.)
+    +.8*exp(-abs(r.y-.21)*22.)+2.*exp(-abs(r.z+.73)*23.);
+  float seam=smoothstep(.005,.025,min(arc,1.-arc));
+  vec3 metal=mix(tint,vec3(1.),.42)*studio*seam;
+  float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
+  // Filter narrow engravings when the bands turn edge-on.
+  float width=max(.03,fwidth(strip));
+  float rail=.03/width*(1.-smoothstep(0.,width,abs(strip-.55)));
+  float marks=step(.64,fract(arc*14.))*step(.82,arc)*step(strip,.22)
+    *(1.-smoothstep(.02,.07,fwidth(uv.x)*12./TAU));
+  float heat=(.14+.86*pulse)*(rail*3.+marks+.85*rim+.085);
+  vec3 c=metal+tint*heat+vec3(.92,.78,.59)*pow(pulse,16.)*rail;
+  color=vec4(film(c)*fieldPose.w,fieldPose.w);
 }`
 
-export const classVertex = decision + `
+export const sparkVertex = orbital + `
 out vec4 glow;
 void main(){
   float id=float(gl_VertexID);
-  float side=gl_VertexID%2==0 ? 1. : -1.;
-  float seed=hash(vec2(id,2.));
-  float phase=TAU*hash(vec2(id,5.))+time*.16;
-  float spread=hash(vec2(id,8.));
-  float spark=pow(hash(vec2(id,11.)),8.);
-  // Nested elliptical streams coil around each lobe. More distant points
-  // are smaller, with a dim halo around the brightest samples.
-  float band=floor(seed*6.)/6.;
-  float r=.18+.68*band+.17*spread;
-  float a=phase+2.*r;
-  float x=-.34*side+.72*r*cos(a)+.13*(hash(vec2(id,13.))-.5);
-  float z=.66*r*sin(a)+.16*(hash(vec2(id,16.))-.5);
-  float offset=.42+.27*cos(2.*a+side*.8+time*.19)*r+.38*(spread-.5);
-  offset+=.14*cos(a*3.+band*6.)+.18*(hash(vec2(id,21.))-.5);
-  vec3 p=vec3(x,boundary(x,z)+side*(.06+max(.0,offset)),z);
-  float escape=smoothstep(.0,.84,stage.x);
-  p+=escape*vec3(1.8*cos(phase),1.6*sin(phase),2.*seed-1.);
-  gl_Position=projectField(p);
-  float depth=clamp(1.-2.2*(gl_Position.w-1.),.55,1.5);
-  float blink=.91+.09*sin(phase*3.+time*1.3);
-  vec3 tint=side>0. ? vec3(1.,.39,.075) : vec3(.085,.66,1.);
-  glow=vec4(mix(tint,vec3(1.),spark*.31),
-    (.39+.48*spread+.81*spark)*depth*blink*fieldPose.w);
-  gl_PointSize=max(2.,(4.8+3.*spread+9.*spark)*depth*view.w);
+  float i=float(gl_VertexID%3);
+  float seed=hash(vec2(id,7.));
+  float a=TAU*hash(vec2(id,4.))+time*(.14+.08*seed);
+  float offset=hash(vec2(id,9.))-.5;
+  float radius=orbitRadius(i)+offset*(.18+seed*seed*.85);
+  vec3 p=frame(i)*vec3(radius*vec2(cos(a),sin(a)),seed*offset*.58);
+  gl_Position=project(p);
+  float spark=pow(hash(vec2(id,15.)),7.);
+  glow=vec4(i==1. ? ice : amber,fieldPose.w*(.24+spark)*(.7+.3*sin(a*5.+time)));
+  gl_PointSize=(3.+spark*9.)*view.w;
 }`
 
 // A closed fluted torus. Differentiate the deformed surface for the normals.

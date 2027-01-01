@@ -35,24 +35,18 @@ export function createScene(gl: WebGL2RenderingContext) {
   const sky = program(shader.screen,shader.atmosphere)
   const metal = program(shader.metalVertex,shader.metalFragment)
   const dust = program(shader.dustVertex,shader.dustFragment)
-  const sheet = program(shader.sheetVertex,shader.sheetFragment)
-  const classes = program(shader.classVertex,shader.dustFragment)
+  const orbits = program(shader.orbitVertex,shader.orbitFragment)
+  const sparks = program(shader.sparkVertex,shader.dustFragment)
   // Share adjacent vertices so the GPU can reuse the deformed positions and
   // normals. Duplicate the seam for continuous material coordinates.
   const metalCount = 224 * 24 * 6
-  const sheetCount = 80 * 48 * 6
-  const indices = new Uint16Array(metalCount + sheetCount)
-  function grid(rows: number, cols: number, start: number) {
-    const stride = cols + 1
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const v = row * stride + col
-        indices.set([v, v+stride, v+1, v+stride, v+stride+1, v+1], start+(row*cols+col)*6)
-      }
+  const indices = new Uint16Array(metalCount)
+  for (let row = 0; row < 224; row++) {
+    for (let col = 0; col < 24; col++) {
+      const v = row * 25 + col
+      indices.set([v, v+25, v+1, v+25, v+26, v+1], (row*24+col)*6)
     }
   }
-  grid(224,24,0)
-  grid(48,80,metalCount)
   indexBuffer = gl.createBuffer()
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW)
@@ -78,12 +72,10 @@ export function createScene(gl: WebGL2RenderingContext) {
     const arrival = smooth((depart-.18)/.68)
     const visibility = ((1-.52*depart-.31*work-.13*quiet)*(1-end)+end)*arrival
     const stacked = small && !(w >= 641 && h <= 560)
-    // Fit the rotated cloud between the controls and legend even on short
-    // screens. The amber lobe extends a little farther than the cyan one.
     const top = stacked ? actionsBottom : 72
     const gap = Math.max(1,legendTop-top)
-    const fieldRadius = Math.min(gap*.37/h, stacked ? aspect*.38 : Math.min(.31,aspect*.205))
-    const fieldY = .5-(top+gap*.52)/h + (stacked ? y/h : depart*.46)
+    const fieldRadius = Math.min(gap*.435/h, stacked ? aspect*.38 : Math.min(.345,aspect*.21))
+    const fieldY = .5-(top+gap*.5)/h + (stacked ? y/h : depart*.46)
     const fieldOpacity = 1-smooth(depart/.84)
     const pixelRatio = gl.drawingBufferHeight/h
     function use(pass: typeof sky, size = 1) {
@@ -103,10 +95,17 @@ export function createScene(gl: WebGL2RenderingContext) {
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
     if (fieldOpacity > 0) {
-      use(sheet)
-      gl.drawElements(gl.TRIANGLES,sheetCount,gl.UNSIGNED_SHORT,metalCount*indices.BYTES_PER_ELEMENT)
-      use(classes,Math.max(.5,Math.min(1,fieldRadius*h/(small ? 174 : 265))))
-      gl.drawArrays(gl.POINTS,0,small ? 2300 : 5200)
+      gl.enable(gl.DEPTH_TEST)
+      gl.enable(gl.CULL_FACE)
+      use(orbits)
+      gl.drawElementsInstanced(gl.TRIANGLES,metalCount,gl.UNSIGNED_SHORT,0,3)
+      gl.disable(gl.CULL_FACE)
+      gl.depthMask(false)
+      use(sparks,Math.max(.55,Math.min(1,fieldRadius*h/230)))
+      gl.drawArrays(gl.POINTS,0,small ? 850 : 1800)
+      gl.depthMask(true)
+      gl.disable(gl.DEPTH_TEST)
+      if (arrival > 0) gl.clear(gl.DEPTH_BUFFER_BIT)
     }
     // Some drivers defer pipeline creation until the first draw. Submit the
     // transparent ring once at startup so scrolling doesn't pay that cost.

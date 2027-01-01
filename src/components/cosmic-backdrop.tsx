@@ -24,7 +24,7 @@ function CinematicScene({ fallback, paused }: {fallback: () => void, paused: boo
     const baseline = document.querySelector(".hero-baseline")!
     let stops: number[] = []
     let drawn = -1
-    let w = 0, h = 0, scale = 1
+    let w = 0, h = 0, scale = 1, needsResize = true
     let x = 0, y = 0, targetX = 0, targetY = 0
     let elapsed = 0, distance = scrollY, samples = 0, ms = 0
     const resize = () => {
@@ -40,7 +40,7 @@ function CinematicScene({ fallback, paused }: {fallback: () => void, paused: boo
       if (width === w && h === innerHeight) return
       w = width
       h = innerHeight
-      resize()
+      needsResize = true
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -54,7 +54,8 @@ function CinematicScene({ fallback, paused }: {fallback: () => void, paused: boo
       targetY = .5-event.clientY/h
     }
     const lenis = new Lenis({ lerp: .115, allowNestedScroll: true, autoRaf: false })
-    let frame = 0, last = performance.now()
+    const idleInterval = 1000 / 60
+    let frame = 0, last = performance.now(), nextDraw = 0
     const tick = (time: number) => {
       frame = requestAnimationFrame(tick)
       if (document.hidden) return
@@ -73,21 +74,32 @@ function CinematicScene({ fallback, paused }: {fallback: () => void, paused: boo
       const position = scrollY
       distance += (position-distance)*(lenis.isScrolling === 'smooth' ? 1 : 1-Math.exp(-dt/38))
       if (frozen.current && drawn === position) return
-      if (frozen.current) distance = position
+      if (frozen.current || Math.abs(distance-position) < .01) distance = position
+      // Measure native frame times before throttling idle draws.
+      if (!frozen.current && elapsed >= .5 && delta <= 150 && scale > .55) {
+        ms += dt
+        samples++
+        if (ms >= 600 && samples >= 10) {
+          if (ms/samples > 20) {
+            scale = Math.max(.55, scale * .82)
+            needsResize = true
+          }
+          ms = samples = 0
+        }
+      }
+      // Preserve native refresh during scroll. Carry the idle deadline forward
+      // so e.g. a 144 Hz display averages 60 draws per second instead of 48.
+      const idle = drawn === position && !needsResize
+      if (idle && time + .5 < nextDraw) return
+      nextDraw = (idle && time - nextDraw < idleInterval ? nextDraw : time) + idleInterval
+      // Changing the backing dimensions clears the canvas. Always repaint it
+      // in the same frame, including after a quality change or layout resize.
+      if (needsResize) {
+        resize()
+        needsResize = false
+      }
       scene.draw(w,h,distance,stops,elapsed,x,y)
       drawn = distance
-      if (frozen.current) return
-      // Reduce fragment work when sustained frame time exceeds the target.
-      if (elapsed < .5 || delta > 150 || scale <= .55) return
-      ms += dt
-      samples++
-      if (ms >= 600 && samples >= 10) {
-        if (ms/samples > 20) {
-          scale = Math.max(.55, scale * .82)
-          resize()
-        }
-        ms = samples = 0
-      }
     }
     frame = requestAnimationFrame(tick)
     canvas.addEventListener("webglcontextlost", fallback)

@@ -11,7 +11,7 @@
 .hero-kicker, .hero-baseline {
   font: 500 clamp(.68rem, .82vw, .84rem)/1.4 "JetBrains Mono", monospace;
 }
-.hero-kicker, .hero-scroll, .hero-actions, .hero-actions a, .hero-baseline, .field-key, .field-key span {
+.hero-kicker, .hero-scroll, .hero-actions, .hero-actions a, .hero-baseline, .field-key {
   display: flex;
   align-items: center;
 }
@@ -52,11 +52,6 @@
   color: #acb6c8;
 }
 .hero-scroll:hover { color: white; }
-.field-key { gap: 1.6rem; }
-.field-key span { gap: .55rem; }
-.field-caption { border-right: 1px solid #ffffff35; padding-right: 1.6rem; color: #d7deeb; }
-.class-a::before, .class-b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffad54; }
-.class-b::before { background: #77d9ff; }
 .field-key button {
   display: none;
   cursor: pointer;
@@ -78,10 +73,6 @@
   .hero-copy h1 { font-size: clamp(1.9rem, min(10.35vw, 5.6svh), 4.3rem); }
   .hero-actions { font-size: clamp(.76rem, 3.3vw, 1rem); gap: .65rem; margin-top: 1.25rem; }
   .hero-actions a { gap: .5rem; padding: .7rem 1em; }
-  .hero-scroll { display: none; }
-  .field-key { width: 100%; justify-content: space-between; gap: .4rem; font-size: clamp(.57rem, 2.45vw, .74rem); }
-  .field-key span { gap: .35rem; }
-  .field-caption { border: none; padding: 0; }
   .hero-baseline { height: 64px; }
 }
 @media (max-height: 560px) and (min-width: 641px) {

@@ -5,8 +5,8 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t)
 }
 
-// Paint once per size. A fixed seed keeps the same samples across resizes.
-function drawBoundary(image: HTMLCanvasElement, size: number) {
+// Paint once per size. A fixed seed keeps the same sparks across resizes.
+function drawOrbits(image: HTMLCanvasElement, size: number) {
   image.width = image.height = size
   const ctx = image.getContext("2d")
   if (!ctx) return
@@ -18,56 +18,77 @@ function drawBoundary(image: HTMLCanvasElement, size: number) {
     seed = (1664525 * seed + 1013904223) >>> 0
     return seed / 4294967296
   }
-  const surface = (u: number, v: number) =>
-    .27 * Math.sin(3.7 * u + .69 * v) - .13 * Math.sin(2.26 * v - 1.6 * u + .24) + .27 * v
-
-  ctx.globalCompositeOperation = "lighter"
-  for (const side of [-1, 1]) {
-    const color = side < 0 ? "#ff9a40" : "#5dbdff"
-    const cx = side * .28, cy = side * .39
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, .8)
-    glow.addColorStop(0, color + "30")
-    glow.addColorStop(1, color + "00")
-    ctx.fillStyle = glow
-    ctx.fillRect(-1.25, -1.25, 2.5, 2.5)
-    ctx.fillStyle = color
-    for (let i = 0; i < 950; i++) {
-      const u = cx + (random() + random() + random() - 1.5) * .57
-      const v = random() * 2 - 1
-      const x = u - v * .1
-      const y = surface(u, v) + side * (.08 + (random() + random()) * .44)
-      const intensity = random() ** 4
-      ctx.globalAlpha = (.25 + intensity * .75) * smooth((1.18 - Math.hypot(x,y)) / .35)
-      ctx.beginPath()
-      ctx.arc(x, y, .003 + intensity * .009, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    ctx.globalAlpha = 1
+  const tau = Math.PI * 2
+  function glow(x: number, y: number, r: number, color: string) {
+    if (!ctx) return
+    const light = ctx.createRadialGradient(x, y, 0, x, y, r)
+    light.addColorStop(0, color)
+    light.addColorStop(.35, color.slice(0,7) + "32")
+    light.addColorStop(1, color.slice(0,7) + "00")
+    ctx.fillStyle = light
+    ctx.fillRect(x-r, y-r, r*2, r*2)
   }
-  const wire = ctx.createLinearGradient(-1.15, 0, 1.15, 0)
-  wire.addColorStop(0, "#ffb26400")
-  wire.addColorStop(.25, "#ffc999")
-  wire.addColorStop(.5, "#dfeaff")
-  wire.addColorStop(.75, "#83d0ff")
-  wire.addColorStop(1, "#83d0ff00")
-  ctx.strokeStyle = wire
-  for (const cross of [false, true]) {
-    for (let i = -16; i <= 16; i++) {
+
+  glow(-.27, -.33, .9, "#ff761e52")
+  glow(.27, .33, .9, "#169cff52")
+  const bands = [
+    { radius: 1, tilt: -.64, aspect: .67, width: .068 },
+    { radius: .9, tilt: .82, aspect: .46, width: .082 },
+    { radius: .7, tilt: -1.32, aspect: .49, width: .057 },
+  ]
+  // Split each orbit at its nodes so the near arcs cross the far ones.
+  for (const near of [false, true]) {
+    if (near) {
+      glow(0, 0, .54, "#ff6414ef")
+      const corona = ctx.createRadialGradient(0, 0, 0, 0, 0, .24)
+      corona.addColorStop(0, "#04060d")
+      corona.addColorStop(.52, "#110b08")
+      corona.addColorStop(.61, "#893518")
+      corona.addColorStop(.63, "#ffffec")
+      corona.addColorStop(.69, "#ffac45")
+      corona.addColorStop(1, "#ff590000")
+      ctx.fillStyle = corona
+      ctx.fillRect(-.24, -.24, .48, .48)
+      glow(-.09, -.13, .125, "#fff9da")
+    }
+    for (const { radius: r, tilt, aspect, width } of bands) {
+      ctx.save()
+      ctx.rotate(tilt)
+      const start = near ? 0 : Math.PI
+      const edge = ctx.createLinearGradient(-r, 0, r, 0)
+      const body = ctx.createLinearGradient(-r, 0, r, 0)
+      const highlights = ["#fff7de","#ff9b2d","#fff1c3","#b24a1a","#ffbe83","#80ceff","#2e8bd2","#e7ffff","#54c5ff"]
+      const metal = ["#885529","#221218","#e2a066","#190e0c","#483e36","#152334","#447095","#10121b","#9ad5ff"]
+      highlights.forEach((c,i) => {
+        edge.addColorStop(i/8,c)
+        body.addColorStop(i/8,metal[i])
+      })
       ctx.beginPath()
-      for (let j = -48; j <= 48; j++) {
-        const u = cross ? i/16 : j/48, v = cross ? j/48 : i/16
-        ctx.lineTo(u - v * .1, surface(u, v))
+      ctx.ellipse(0,0,r,r*aspect,0,start,start+Math.PI)
+      for (const [scale, alpha] of [[3,.045],[1.7,.12],[1,1],[.84,1],[.48,.79],[.09,.87]]) {
+        ctx.globalAlpha = alpha * (near ? 1 : .74)
+        ctx.strokeStyle = scale === .84 ? body : scale === .48 ? "#090b12" : edge
+        ctx.lineWidth = width * scale
+        ctx.stroke()
       }
-      const ridge = !cross && i % 16 === 0
-      ctx.globalAlpha = ridge ? .95 : cross ? .19 : .32
-      ctx.lineWidth = ridge ? .006 : .0026
-      ctx.stroke()
+      for (let i=0; i<130; i++) {
+        const a = start + random()*Math.PI
+        const offset = (random()-.5)*(.13+.46*random())
+        const x = (r+offset)*Math.cos(a)
+        const y = (r*aspect+offset)*Math.sin(a)
+        const spark = random()**5
+        ctx.globalAlpha = .2+.76*spark
+        ctx.fillStyle = x<0 ? "#ffbd6d" : "#99deff"
+        ctx.beginPath()
+        ctx.arc(x,y,.0016+spark*.005,0,tau)
+        ctx.fill()
+        if (spark>.91) glow(x,y,.032,x<0 ? "#ff8c28" : "#50c9ff")
+      }
+      ctx.restore()
     }
   }
 }
 
-// One field of samples. Section boundaries follow the live document, including
-// any studies expanded after load. Reversing scroll retraces the same surface.
 export function FieldFallback() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -75,7 +96,7 @@ export function FieldFallback() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     const media = matchMedia("(prefers-reduced-motion: reduce)")
-    const boundary = document.createElement("canvas")
+    const orbits = document.createElement("canvas")
     let size = 0
     let centerY = 0
     const actions = document.querySelector(".hero-actions")!
@@ -100,7 +121,7 @@ export function FieldFallback() {
       centerY = stacked ? (start + end) / 2 : h*.5
       size = 2.5 * (stacked ? Math.min(w*.4, Math.max(1,end-start)*.4) : Math.min(w*.205, h*.31))
       const pixels = Math.max(1, Math.ceil(size * scale))
-      if (boundary.width !== pixels || boundary.height !== pixels) drawBoundary(boundary, pixels)
+      if (orbits.width !== pixels || orbits.height !== pixels) drawOrbits(orbits, pixels)
       canvas.width = Math.round(w * scale)
       canvas.height = Math.round(h * scale)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
@@ -118,7 +139,7 @@ export function FieldFallback() {
         ctx.globalAlpha = 1 - smooth(scrollY / about)
         ctx.fillStyle = "#05050a"
         ctx.fillRect(0,0,w,h)
-        ctx.drawImage(boundary, x - size/2, y - size/2, size, size)
+        ctx.drawImage(orbits, x - size/2, y - size/2, size, size)
         ctx.globalAlpha = 1
       }
     }
