@@ -54,6 +54,21 @@
   height: 100%;
 }
 
+/* Round the canvas itself instead of clipping two nested 3D layers. */
+#about .flip-card__face--front {
+  overflow: visible;
+  background: transparent;
+}
+
+.flip-card__reflective .reflective-card__body {
+  overflow: visible;
+  box-shadow: none;
+}
+
+.flip-card__reflective .reflective-card__canvas {
+  border-radius: var(--flip-card-radius);
+}
+
 .flip-card__reflective-content {
   display: flex;
   min-height: 0;

@@ -193,7 +193,6 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
 
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [glFailed, setGlFailed] = useState(false)
@@ -236,7 +235,6 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
       const s = window.scrollY > 8
       if (s === previous) return
       previous = s
-      setScrolled(s)
       target.current.scrolled = s ? 1 : 0
       kick.current()
     }
@@ -566,16 +564,12 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
       >
-        {/* Glass layer: blur of the page behind + WebGL liquid on top */}
+        {/* Tint the WebGL glass without resampling the moving scene behind it. */}
         <div
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 overflow-hidden rounded-full border border-white/[0.09] backdrop-blur-[14px] backdrop-saturate-150 transition-colors duration-300",
-            glFailed
-              ? scrolled
-                ? "bg-[rgba(5,5,10,0.82)]"
-                : "bg-[rgba(5,5,10,0.82)]"
-              : "bg-[rgba(5,5,10,0.65)]",
+            "absolute inset-0 overflow-hidden rounded-full border border-white/[0.09]",
+            glFailed ? "bg-[rgba(5,5,10,0.9)]" : "bg-[rgba(5,5,10,0.8)]",
           )}
         >
           <canvas

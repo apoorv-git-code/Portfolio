@@ -114,7 +114,7 @@ export function AboutSection() {
     </div>
     <FlipCard ariaLabel="Flip Apoorv Mishra’s profile to see About and Skills"
       front={
-        <ReflectiveCard width="100%" height="100%" radius={20} theme="dark" webcam={false}
+        <ReflectiveCard width="100%" height="100%" radius={20} theme="dark" webcam={false} intro={false}
           tint="#9ee8ff" metalness={0.78} roughness={0.36} blurStrength={5} grayscale={0.35}
           shine={0.8} glare={0.3} warp={0.22} className="flip-card__reflective">
           <div className="flip-card__reflective-content">

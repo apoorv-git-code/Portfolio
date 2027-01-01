@@ -149,7 +149,12 @@ a.primary:hover { background: #ffc078; }
 .hero-end { justify-content: space-between; padding: 0 5.5% 6svh; }
 .hero-end p { font: 500 clamp(1.25rem, 2vw, 2rem)/1.25 "Space Grotesk",sans-serif; letter-spacing: -.035em; }
 .hero-end a:last-child:hover { text-decoration: underline; text-underline-offset: .35rem; }
-#top [data-parallax-layer="1"] { filter: brightness(.73) saturate(.9); }
+#top [data-parallax-layer="1"] { opacity: .73; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Prepare the moving layers before the first scroll changes their transforms. */
+  #top [data-parallax-layer] { will-change: transform; }
+  #top [data-parallax-layer="3"] { will-change: transform, opacity; }
+}
 #top .hero-label {
   background: transparent;
   color: white;
@@ -177,7 +182,6 @@ a.primary:hover { background: #ffc078; }
   min-height: 95svh;
   padding-block: 6rem;
 }
-.story-intro { text-shadow: 0 1px 6px #05050a; }
 #about .story-intro h2, #projects > h2, #experience > h2, #contact > h2 {
   font-size: clamp(2.6rem, 4.9vw, 4.6rem);
   letter-spacing: -.055em;

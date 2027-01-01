@@ -57,9 +57,7 @@
   border-radius: 18px;
   background: #08080f;
   color: #eef1fa;
-  box-shadow:
-    0 0 0 1px rgba(0, 243, 255, 0.035),
-    0 24px 48px -24px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 0 1px rgba(0, 243, 255, 0.035);
 }
 
 .scroll-stack-card__shade {

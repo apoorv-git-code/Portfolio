@@ -43,7 +43,7 @@ const DEPTH_PROPS = {
   autoOrbit: false,
   orbitSpeed: 0.35,
   fontWeight: 900,
-  shadow: true,
+  shadow: false,
   outline: false,
   intro: true,
 } as const
