@@ -25,7 +25,6 @@ import {
 } from "react"
 import { Briefcase, FileText, FolderGit2, Mail, User, type LucideIcon } from "lucide-react"
 
-import { heroTheme } from "@/lib/hero-theme"
 import { RESUME } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
@@ -83,7 +82,6 @@ uniform float uHover;     // 0..1 pointer inside the bar
 uniform vec2  uBlob;      // x = centre (device px), y = width (device px)
 uniform float uBlobOn;    // 0..1 droplet visible
 uniform float uScrolled;  // 0..1
-uniform float uLight;     // 0..1: over the light hero, the glass turns smoky so light text stays legible
 uniform vec3  uVoid;
 uniform vec3  uGold;
 uniform vec3  uCyan;
@@ -136,7 +134,7 @@ void main() {
   vec3 col = uVoid * 1.4;
   col = mix(col, uGold, smoothstep(0.55, 0.85, f) * 0.22);
   col = mix(col, uCyan, smoothstep(0.45, 0.85, q.x * q.y * 2.0) * 0.12);
-  float alpha = mix(mix(0.30, 0.50, uScrolled), 0.88, uLight) + smoothstep(0.55, 0.85, f) * 0.05;
+  float alpha = mix(0.30, 0.50, uScrolled) + smoothstep(0.55, 0.85, f) * 0.05;
 
   // Droplet: pill around the active/hovered link, merged with the pointer
   float bh = uRes.y * 0.5 - 11.0 * u;
@@ -408,7 +406,6 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
       blob: loc("uBlob"),
       blobOn: loc("uBlobOn"),
       scrolled: loc("uScrolled"),
-      light: loc("uLight"),
     }
 
     // Shader tones come from the CSS variables on the header
@@ -469,19 +466,16 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
       gl.uniform2f(U.blob, s.bx * dpr, s.bw * dpr)
       gl.uniform1f(U.blobOn, s.bon)
       gl.uniform1f(U.scrolled, s.scrolled)
-      gl.uniform1f(U.light, heroTheme.light)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
     let raf = 0
     let last = performance.now()
     let activeUntil = last + 900
-    let lastLight = heroTheme.light
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       // Only the slow glass shimmer moves once the springs have settled.
-      if (now > activeUntil && lastLight === heroTheme.light && now - last < 32) return
-      lastLight = heroTheme.light
+      if (now > activeUntil && now - last < 32) return
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       step(dt)

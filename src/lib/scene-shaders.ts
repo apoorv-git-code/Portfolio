@@ -4,6 +4,7 @@ precision highp float;
 uniform vec4 stage; // departure, projects, experience, contact
 uniform vec4 view;  // aspect, time, distance travelled, pixel ratio
 uniform vec4 ring;  // center, radius, visibility
+uniform vec4 fieldPose; // center, radius, visibility
 uniform vec2 pointer;
 #define time view.y
 #define TAU 6.28318530718
@@ -36,6 +37,16 @@ void main(){
   vec2 light=p-vec2(-.06,.88)*ring.z;
   float d=length(light);
   float grain=hash(gl_FragCoord.xy);
+  vec2 f=(pos-fieldPose.xy)/fieldPose.z;
+  vec2 hot=f-vec2(-.31,.42);
+  vec2 cold=f-vec2(.32,-.38);
+  vec3 night=vec3(.015,.021,.036)
+    +vec3(.125,.055,.018)*exp(-2.6*dot(hot,hot))
+    +vec3(.018,.105,.17)*exp(-2.4*dot(cold,cold));
+  if(stage.x==0.){
+    color=vec4(night+(grain-.5)/255.,1.);
+    return;
+  }
   // Integrate forward-scattered light through a cone of moving haze.
   float scatter=0.;
   // Cull pixels outside the light cone before integrating the volume.
@@ -71,8 +82,81 @@ void main(){
   float dark=stage.x;
   vec3 base=vec3(.003,.004,.008)+.029*tint*exp(-length(p)*3.);
   vec3 rgb=film(base*dark+haze*energy);
-  float alpha=mix(.07+.42*exp(-d*6.),1.,dark);
-  color=vec4(rgb+vec3((grain-.5)/255.),alpha);
+  color=vec4(rgb+night*fieldPose.w+vec3((grain-.5)/255.),1.);
+}`
+
+// Class samples and the mesh share a curved decision function and camera.
+const decision = common + `
+float boundary(float x,float z){
+  return -.27*sin(3.7*x+.88*z+.18*sin(.32*time))+.18*x
+    +.13*sin(2.9*z-1.6*x+.24*cos(.38*time));
+}
+vec4 projectField(vec3 p){
+  p.xz=rot(.13+.12*sin(.23*time)+pointer.x*.36)*p.xz;
+  p.yz=rot(.31+.05*cos(.29*time)+pointer.y*.27)*p.yz;
+  p.xy=rot(-.19)*p.xy;
+  float w=1.-p.z*.24;
+  vec2 xy=fieldPose.xy*w+fieldPose.z*p.xy*vec2(1.,.89);
+  return vec4(xy*2./vec2(view.x,1.),-.35*p.z,w);
+}`
+
+export const sheetVertex = decision + `
+out vec2 coord;
+void main(){
+  coord=vec2(float(gl_VertexID%81)/40.-1.,float(gl_VertexID/81)/24.-1.);
+  vec2 p=coord*vec2(1.09,.78);
+  gl_Position=projectField(vec3(p.x,boundary(p.x,p.y),p.y));
+}`
+
+export const sheetFragment = common + `
+in vec2 coord;
+out vec4 color;
+void main(){
+  vec2 uv=coord*vec2(16.,10.);
+  vec2 pixel=max(fwidth(uv),vec2(.001));
+  vec2 grid=abs(fract(uv+.5)-.5)/pixel;
+  float line=1.-smoothstep(.05,1.05,min(grid.x,grid.y));
+  float rim=(1.-abs(coord.y))*10./pixel.y;
+  float center=abs(uv.y)/pixel.y;
+  float focus=min(rim,center);
+  float fade=(1.-smoothstep(.78,1.,abs(coord.x)))
+    *(1.-smoothstep(.02,.72,stage.x));
+  vec3 tint=mix(vec3(.18,.72,1.),vec3(1.,.57,.23),smoothstep(-.7,.7,-coord.x));
+  float depth=.65+.35*coord.y;
+  float glint=exp(-abs(coord.x-.74*sin(time*.42))*6.);
+  vec3 light=mix(tint,vec3(.8,.91,1.),.44)*depth*(.048+.46*line)
+    +tint*(.55+.65*glint)*(exp(-focus*focus)+.26*exp(-focus*.27));
+  color=vec4(light*fade,0.);
+}`
+
+export const classVertex = decision + `
+out vec4 glow;
+void main(){
+  float id=float(gl_VertexID);
+  float side=gl_VertexID%2==0 ? 1. : -1.;
+  float seed=hash(vec2(id,2.));
+  float phase=TAU*hash(vec2(id,5.))+time*.16;
+  float spread=hash(vec2(id,8.));
+  float spark=pow(hash(vec2(id,11.)),8.);
+  // Nested elliptical streams coil around each lobe. More distant points
+  // are smaller, with a dim halo around the brightest samples.
+  float band=floor(seed*6.)/6.;
+  float r=.18+.68*band+.17*spread;
+  float a=phase+2.*r;
+  float x=-.34*side+.72*r*cos(a)+.13*(hash(vec2(id,13.))-.5);
+  float z=.66*r*sin(a)+.16*(hash(vec2(id,16.))-.5);
+  float offset=.42+.27*cos(2.*a+side*.8+time*.19)*r+.38*(spread-.5);
+  offset+=.14*cos(a*3.+band*6.)+.18*(hash(vec2(id,21.))-.5);
+  vec3 p=vec3(x,boundary(x,z)+side*(.06+max(.0,offset)),z);
+  float escape=smoothstep(.0,.84,stage.x);
+  p+=escape*vec3(1.8*cos(phase),1.6*sin(phase),2.*seed-1.);
+  gl_Position=projectField(p);
+  float depth=clamp(1.-2.2*(gl_Position.w-1.),.55,1.5);
+  float blink=.91+.09*sin(phase*3.+time*1.3);
+  vec3 tint=side>0. ? vec3(1.,.39,.075) : vec3(.085,.66,1.);
+  glow=vec4(mix(tint,vec3(1.),spark*.31),
+    (.39+.48*spread+.81*spark)*depth*blink*fieldPose.w);
+  gl_PointSize=max(2.,(4.8+3.*spread+9.*spark)*depth*view.w);
 }`
 
 // A closed fluted torus. Differentiate the deformed surface for the normals.
@@ -156,7 +240,7 @@ void main(){
   }
   float spark=pow(hash(vec2(id,7.)),9.);
   float blink=.66+.34*sin(z*49.+time*1.3);
-  float strength=(.25+.75*stage.x-.52*stage.y-.3*stage.z+.82*stage.w);
+  float strength=(.25+.75*stage.x-.52*stage.y-.3*stage.z+.82*stage.w)*smoothstep(.18,.86,stage.x);
   glow=vec4(mix(ice,amber,step(.72,z)),strength*blink*(.23+spark));
   gl_Position=vec4(xy*2./vec2(view.x,1.),0.,1.);
   gl_PointSize=(2.3+spark*6.)*view.w;

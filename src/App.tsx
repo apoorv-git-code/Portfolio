@@ -7,8 +7,8 @@ import {
   SiteFooter,
 } from "@/components/portfolio-sections"
 import { LiquidGlassNavbar } from "@/components/ui/liquid-glass-navbar"
-import { ParallaxHero } from "@/components/ui/parallax-scrolling"
-import { useEffect } from "react"
+import { DecisionHero } from "@/components/decision-hero"
+import { useEffect, useState } from "react"
 
 // Open the study before the browser positions a deep link. Handle repeated
 // clicks too, since closing a disclosure doesn't clear the URL fragment.
@@ -21,6 +21,7 @@ function openStudy(hash: string) {
 }
 
 export default function App() {
+  const [paused, setPaused] = useState(false)
   useEffect(() => {
     const follow = () => openStudy(window.location.hash)
     follow()
@@ -38,7 +39,7 @@ export default function App() {
         Skip to content
       </a>
 
-      <CosmicBackdrop />
+      <CosmicBackdrop paused={paused} />
       <LiquidGlassNavbar />
 
       <main id="main" onClick={event => {
@@ -46,7 +47,7 @@ export default function App() {
         const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
         if (link && link.hash === window.location.hash) openStudy(link.hash)
       }}>
-        <ParallaxHero />
+        <DecisionHero paused={paused} onToggle={() => setPaused(value => !value)} />
         <AboutSection />
         <ProjectsSection />
         <ExperienceSection />

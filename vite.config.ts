@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      output: { manualChunks: { motion: ["motion/react"], parallax: ["gsap", "gsap/ScrollTrigger"] } },
+      output: { manualChunks: { motion: ["motion/react"] } },
     },
   },
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },

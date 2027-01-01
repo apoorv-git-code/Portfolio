@@ -5,6 +5,67 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t)
 }
 
+// Paint once per size. A fixed seed keeps the same samples across resizes.
+function drawBoundary(image: HTMLCanvasElement, size: number) {
+  image.width = image.height = size
+  const ctx = image.getContext("2d")
+  if (!ctx) return
+  const radius = size / 2.5
+  ctx.translate(size / 2, size / 2)
+  ctx.scale(radius, radius)
+  let seed = 97
+  const random = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const surface = (u: number, v: number) =>
+    .27 * Math.sin(3.7 * u + .69 * v) - .13 * Math.sin(2.26 * v - 1.6 * u + .24) + .27 * v
+
+  ctx.globalCompositeOperation = "lighter"
+  for (const side of [-1, 1]) {
+    const color = side < 0 ? "#ff9a40" : "#5dbdff"
+    const cx = side * .28, cy = side * .39
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, .8)
+    glow.addColorStop(0, color + "30")
+    glow.addColorStop(1, color + "00")
+    ctx.fillStyle = glow
+    ctx.fillRect(-1.25, -1.25, 2.5, 2.5)
+    ctx.fillStyle = color
+    for (let i = 0; i < 950; i++) {
+      const u = cx + (random() + random() + random() - 1.5) * .57
+      const v = random() * 2 - 1
+      const x = u - v * .1
+      const y = surface(u, v) + side * (.08 + (random() + random()) * .44)
+      const intensity = random() ** 4
+      ctx.globalAlpha = (.25 + intensity * .75) * smooth((1.18 - Math.hypot(x,y)) / .35)
+      ctx.beginPath()
+      ctx.arc(x, y, .003 + intensity * .009, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+  const wire = ctx.createLinearGradient(-1.15, 0, 1.15, 0)
+  wire.addColorStop(0, "#ffb26400")
+  wire.addColorStop(.25, "#ffc999")
+  wire.addColorStop(.5, "#dfeaff")
+  wire.addColorStop(.75, "#83d0ff")
+  wire.addColorStop(1, "#83d0ff00")
+  ctx.strokeStyle = wire
+  for (const cross of [false, true]) {
+    for (let i = -16; i <= 16; i++) {
+      ctx.beginPath()
+      for (let j = -48; j <= 48; j++) {
+        const u = cross ? i/16 : j/48, v = cross ? j/48 : i/16
+        ctx.lineTo(u - v * .1, surface(u, v))
+      }
+      const ridge = !cross && i % 16 === 0
+      ctx.globalAlpha = ridge ? .95 : cross ? .19 : .32
+      ctx.lineWidth = ridge ? .006 : .0026
+      ctx.stroke()
+    }
+  }
+}
+
 // One field of samples. Section boundaries follow the live document, including
 // any studies expanded after load. Reversing scroll retraces the same surface.
 export function FieldFallback() {
@@ -14,9 +75,15 @@ export function FieldFallback() {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     const media = matchMedia("(prefers-reduced-motion: reduce)")
+    const boundary = document.createElement("canvas")
+    let size = 0
+    let centerY = 0
+    const actions = document.querySelector(".hero-actions")!
+    const baseline = document.querySelector(".hero-baseline")!
+    let stacked = false
     const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section"))
     let w = 0, h = 0, frame = 0, last = 0
-    let previousScroll = 0
+    let previousScroll = -1
     let about = 0, projects = 0, experience = 0, contact = 0
     const measure = () => {
       const [, a, p, e, c] = sections.map(el => el.getBoundingClientRect().top + scrollY)
@@ -27,13 +94,36 @@ export function FieldFallback() {
       w = document.documentElement.clientWidth
       h = innerHeight
       const scale = Math.min(devicePixelRatio, 1.5)
-      canvas.width = w * scale
-      canvas.height = h * scale
+      stacked = w <= 840 && !(w >= 641 && h <= 560)
+      const start = actions.getBoundingClientRect().bottom + scrollY
+      const end = baseline.getBoundingClientRect().top + scrollY
+      centerY = stacked ? (start + end) / 2 : h*.5
+      size = 2.5 * (stacked ? Math.min(w*.4, Math.max(1,end-start)*.4) : Math.min(w*.205, h*.31))
+      const pixels = Math.max(1, Math.ceil(size * scale))
+      if (boundary.width !== pixels || boundary.height !== pixels) drawBoundary(boundary, pixels)
+      canvas.width = Math.round(w * scale)
+      canvas.height = Math.round(h * scale)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
       render(0)
     }
 
     function render(now: number) {
+      if (!ctx) return
+      previousScroll = scrollY
+      ctx.clearRect(0,0,w,h)
+      if (scrollY > 0) renderField(media.matches ? 0 : now)
+      if (scrollY < about) {
+        const x = w * (stacked ? .5 : .73)
+        const y = centerY - scrollY
+        ctx.globalAlpha = 1 - smooth(scrollY / about)
+        ctx.fillStyle = "#05050a"
+        ctx.fillRect(0,0,w,h)
+        ctx.drawImage(boundary, x - size/2, y - size/2, size, size)
+        ctx.globalAlpha = 1
+      }
+    }
+
+    function renderField(now: number) {
       if (!ctx) return
       const y = media.matches ? 0 : scrollY
       const t = now * .00034
@@ -43,7 +133,6 @@ export function FieldFallback() {
       const close = smooth((y + h - contact) / Math.min(h*.7, sections[4].offsetHeight))
       const focus = .78 - .55*work + .55*close
       const radius = Math.min(w*.19,h*.32)
-      ctx.clearRect(0,0,w,h)
       const light = ctx.createRadialGradient(w*focus,h*.68,0,w*focus,h*.68,Math.max(w*.48,h*.6))
       light.addColorStop(0, "rgb(" + (11+42*close) + ", " + (38-6*close) + ", " + (55-32*close) + ")")
       light.addColorStop(1,"#05050a")
@@ -79,32 +168,40 @@ export function FieldFallback() {
     }
 
     const tick = (now: number) => {
+      frame = 0
       if (now-last >= 15 || scrollY !== previousScroll) {
         render(now)
         last = now
-        previousScroll = scrollY
       }
+      if (!media.matches && scrollY > 0) frame = requestAnimationFrame(tick)
+    }
+    const onScroll = () => {
+      if (frame || (media.matches && previousScroll >= about && scrollY >= about)) return
       frame = requestAnimationFrame(tick)
     }
     const sync = () => {
       cancelAnimationFrame(frame)
-      if (media.matches) render(0)
-      else if (!document.hidden) frame = requestAnimationFrame(tick)
+      frame = 0
+      if (!document.hidden) frame = requestAnimationFrame(tick)
     }
     const observer = new ResizeObserver(measure)
     sections.forEach(section => observer.observe(section))
+    observer.observe(document.querySelector(".hero-copy")!)
+    observer.observe(baseline)
     measure()
     sync()
     media.addEventListener("change", sync)
     document.addEventListener("visibilitychange", sync)
     window.addEventListener("resize", measure)
+    window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       media.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
       window.removeEventListener("resize", measure)
+      window.removeEventListener("scroll", onScroll)
     }
   }, [])
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 w-full h-full -z-10" />
+  return <canvas ref={ref} aria-hidden="true" className="scene-surface field-fallback" />
 }
