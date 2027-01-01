@@ -4,7 +4,6 @@ precision highp float;
 uniform vec4 stage; // departure, projects, experience, contact
 uniform vec4 view;  // aspect, time, distance travelled, pixel ratio
 uniform vec4 ring;  // center, radius, visibility
-uniform vec4 fieldPose; // center, radius, visibility
 uniform vec2 pointer;
 #define time view.y
 #define TAU 6.28318530718
@@ -37,23 +36,6 @@ void main(){
   vec2 light=p-vec2(-.06,.88)*ring.z;
   float d=length(light);
   float grain=hash(gl_FragCoord.xy);
-  vec2 f=(pos-fieldPose.xy)/fieldPose.z;
-  vec3 night=vec3(.015,.021,.036);
-  if(fieldPose.w>0. && dot(f,f)<4.){
-    float radius=length(f);
-    float edge=abs(radius-.168);
-    vec3 tint=mix(vec3(.055,.47,1.),vec3(1.,.34,.035),smoothstep(-.5,.5,f.y-f.x));
-    night+=tint*(.17*exp(-radius*radius)+.078*exp(-abs(radius-.96)*9.));
-    // A miniature eclipse with a narrow incandescent rim and a soft corona.
-    float flare=exp(-abs(f.y+.11*f.x)*110.-abs(f.x+.16)*5.);
-    night+=vec3(1.,.37,.072)*(.62*exp(-edge*14.)+flare);
-    night*=smoothstep(.143,.168,radius);
-    night+=vec3(1.,.83,.58)*exp(-edge*185.)*1.8;
-  }
-  if(stage.x==0.){
-    color=vec4(night+(grain-.5)/255.,1.);
-    return;
-  }
   // Integrate forward-scattered light through a cone of moving haze.
   float scatter=0.;
   // Cull pixels outside the light cone before integrating the volume.
@@ -89,89 +71,8 @@ void main(){
   float dark=stage.x;
   vec3 base=vec3(.003,.004,.008)+.029*tint*exp(-length(p)*3.);
   vec3 rgb=film(base*dark+haze*energy);
-  color=vec4(rgb+night*fieldPose.w+vec3((grain-.5)/255.),1.);
-}`
-
-// Orientation is shared by the solid bands and their trails of embers.
-const orbital = common + `
-mat3 frame(float i){
-  float tilt=.69+.155*i+.115*sin(time*.35+i*2.)+pointer.y*.21;
-  float spin=.53+i*2.07+.21*sin(time*.24+i)+pointer.x*.45+stage.x*1.8;
-  vec2 t=vec2(cos(tilt),sin(tilt)), s=vec2(cos(spin),sin(spin));
-  vec3 axis=vec3(s,0.);
-  vec3 up=vec3(-s.y*t.x,s.x*t.x,t.y);
-  return mat3(axis,up,cross(axis,up));
-}
-vec4 project(vec3 p){
-  float w=1.-.18*p.z;
-  vec2 xy=fieldPose.xy*w+fieldPose.z*p.xy;
-  return vec4(xy*2./vec2(view.x,1.),-.55*p.z,w);
-}
-float orbitRadius(float i){ return 1.-.195*i+stage.x*i*.52; }
-`
-
-export const orbitVertex = orbital + `
-out vec3 normal;
-out vec3 world;
-out vec2 uv;
-flat out float band;
-void main(){
-  band=float(gl_InstanceID);
-  float a=float(gl_VertexID/25)*TAU/224.;
-  float b=float(gl_VertexID%25)*TAU/24.;
-  mat3 basis=frame(band);
-  vec3 radial=basis*vec3(cos(a),sin(a),0.);
-  vec2 q=vec2(cos(b),sin(b));
-  vec2 section=sign(q)*sqrt(abs(q))*vec2(.037,.078);
-  world=radial*(orbitRadius(band)+section.x)+basis[2]*section.y;
-  normal=normalize(radial*q.x*q.x*q.x*.078+basis[2]*q.y*q.y*q.y*.037);
-  uv=vec2(a+time*(.24-.2*band)+band, b);
-  gl_Position=project(world);
-}`
-
-export const orbitFragment = common + `
-in vec3 normal;
-in vec3 world;
-in vec2 uv;
-flat in float band;
-out vec4 color;
-void main(){
-  vec3 n=normalize(normal);
-  vec3 v=normalize(vec3(0.,0.,5.55)-world);
-  vec3 r=reflect(-v,n);
-  vec3 tint=band==1. ? vec3(.035,.48,1.) : vec3(1.,.29,.026);
-  float strip=abs(sin(uv.y));
-  float arc=fract(uv.x*12./TAU);
-  float pulse=.58+.42*cos(uv.x*3.);
-  float studio=.025+.19*max(0.,r.y)+1.7*exp(-abs(r.x+.42)*16.)
-    +.8*exp(-abs(r.y-.21)*22.)+2.*exp(-abs(r.z+.73)*23.);
-  float seam=smoothstep(.005,.025,min(arc,1.-arc));
-  vec3 metal=mix(tint,vec3(1.),.42)*studio*seam;
-  float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
-  // Filter narrow engravings when the bands turn edge-on.
-  float width=max(.03,fwidth(strip));
-  float rail=.03/width*(1.-smoothstep(0.,width,abs(strip-.55)));
-  float marks=step(.64,fract(arc*14.))*step(.82,arc)*step(strip,.22)
-    *(1.-smoothstep(.02,.07,fwidth(uv.x)*12./TAU));
-  float heat=(.14+.86*pulse)*(rail*3.+marks+.85*rim+.085);
-  vec3 c=metal+tint*heat+vec3(.92,.78,.59)*pow(pulse,16.)*rail;
-  color=vec4(film(c)*fieldPose.w,fieldPose.w);
-}`
-
-export const sparkVertex = orbital + `
-out vec4 glow;
-void main(){
-  float id=float(gl_VertexID);
-  float i=float(gl_VertexID%3);
-  float seed=hash(vec2(id,7.));
-  float a=TAU*hash(vec2(id,4.))+time*(.14+.08*seed);
-  float offset=hash(vec2(id,9.))-.5;
-  float radius=orbitRadius(i)+offset*(.18+seed*seed*.85);
-  vec3 p=frame(i)*vec3(radius*vec2(cos(a),sin(a)),seed*offset*.58);
-  gl_Position=project(p);
-  float spark=pow(hash(vec2(id,15.)),7.);
-  glow=vec4(i==1. ? ice : amber,fieldPose.w*(.24+spark)*(.7+.3*sin(a*5.+time)));
-  gl_PointSize=(3.+spark*9.)*view.w;
+  float alpha=mix(.07+.42*exp(-d*6.),1.,dark);
+  color=vec4(rgb+vec3((grain-.5)/255.),alpha);
 }`
 
 // A closed fluted torus. Differentiate the deformed surface for the normals.
@@ -255,7 +156,7 @@ void main(){
   }
   float spark=pow(hash(vec2(id,7.)),9.);
   float blink=.66+.34*sin(z*49.+time*1.3);
-  float strength=(.25+.75*stage.x-.52*stage.y-.3*stage.z+.82*stage.w)*smoothstep(.18,.86,stage.x);
+  float strength=(.25+.75*stage.x-.52*stage.y-.3*stage.z+.82*stage.w);
   glow=vec4(mix(ice,amber,step(.72,z)),strength*blink*(.23+spark));
   gl_Position=vec4(xy*2./vec2(view.x,1.),0.,1.);
   gl_PointSize=(2.3+spark*6.)*view.w;

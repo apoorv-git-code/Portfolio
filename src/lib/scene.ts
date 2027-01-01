@@ -30,17 +30,14 @@ export function createScene(gl: WebGL2RenderingContext) {
       throw new Error(error ?? "Link failed")
     }
     const loc = (name: string) => gl.getUniformLocation(p,name)
-    return { p, stage: loc("stage"), view: loc("view"), ring: loc("ring"), pointer: loc("pointer"), fieldPose: loc("fieldPose") }
+    return { p, stage: loc("stage"), view: loc("view"), ring: loc("ring"), pointer: loc("pointer") }
   }
   const sky = program(shader.screen,shader.atmosphere)
   const metal = program(shader.metalVertex,shader.metalFragment)
   const dust = program(shader.dustVertex,shader.dustFragment)
-  const orbits = program(shader.orbitVertex,shader.orbitFragment)
-  const sparks = program(shader.sparkVertex,shader.dustFragment)
   // Share adjacent vertices so the GPU can reuse the deformed positions and
   // normals. Duplicate the seam for continuous material coordinates.
-  const metalCount = 224 * 24 * 6
-  const indices = new Uint16Array(metalCount)
+  const indices = new Uint16Array(224 * 24 * 6)
   for (let row = 0; row < 224; row++) {
     for (let col = 0; col < 24; col++) {
       const v = row * 25 + col
@@ -54,9 +51,8 @@ export function createScene(gl: WebGL2RenderingContext) {
     const t = Math.max(0,Math.min(n,1))
     return t*t*(3-2*t)
   }
-  let ringReady = false
   function draw(w: number,h: number,y: number,stops: number[],time: number,mx: number,my: number) {
-    const [about, projects, experience, contact, actionsBottom, legendTop] = stops
+    const [about, projects, experience, contact] = stops
     const depart = smooth(y / about)
     const work = smooth((y + h*.82 - projects) / (h*.75))
     const quiet = smooth((y + h - experience) / h)
@@ -69,22 +65,13 @@ export function createScene(gl: WebGL2RenderingContext) {
     const opening = Math.min(.326,aspect*.42)
     const radius = opening + depart*(.48-opening) + .43*Math.sin(depart*Math.PI)
       - .08*work + end*(Math.min(small ? .108 : .281,aspect*.18)-.4)
-    const arrival = smooth((depart-.18)/.68)
-    const visibility = ((1-.52*depart-.31*work-.13*quiet)*(1-end)+end)*arrival
-    const stacked = small && !(w >= 641 && h <= 560)
-    const top = stacked ? actionsBottom : 72
-    const gap = Math.max(1,legendTop-top)
-    const fieldRadius = Math.min(gap*.435/h, stacked ? aspect*.38 : Math.min(.345,aspect*.21))
-    const fieldY = .5-(top+gap*.5)/h + (stacked ? y/h : depart*.46)
-    const fieldOpacity = 1-smooth(depart/.84)
-    const pixelRatio = gl.drawingBufferHeight/h
-    function use(pass: typeof sky, size = 1) {
+    const visibility = (1-.52*depart-.31*work-.13*quiet)*(1-end)+end
+    function use(pass: typeof sky) {
       gl.useProgram(pass.p)
       gl.uniform4f(pass.stage,depart,work,quiet,end)
-      gl.uniform4f(pass.view,aspect,time,y/h,pixelRatio*size)
+      gl.uniform4f(pass.view,aspect,time,y/h,gl.drawingBufferHeight/h)
       gl.uniform4f(pass.ring,cx,cy,radius,visibility*(small ? .6 : 1))
       gl.uniform2f(pass.pointer,mx,my)
-      gl.uniform4f(pass.fieldPose,stacked ? 0 : aspect*.23,fieldY,fieldRadius,fieldOpacity)
     }
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
     gl.disable(gl.BLEND)
@@ -94,32 +81,14 @@ export function createScene(gl: WebGL2RenderingContext) {
     gl.drawArrays(gl.TRIANGLES,0,3)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
-    if (fieldOpacity > 0) {
-      gl.enable(gl.DEPTH_TEST)
-      gl.enable(gl.CULL_FACE)
-      use(orbits)
-      gl.drawElementsInstanced(gl.TRIANGLES,metalCount,gl.UNSIGNED_SHORT,0,3)
-      gl.disable(gl.CULL_FACE)
-      gl.depthMask(false)
-      use(sparks,Math.max(.55,Math.min(1,fieldRadius*h/230)))
-      gl.drawArrays(gl.POINTS,0,small ? 850 : 1800)
-      gl.depthMask(true)
-      gl.disable(gl.DEPTH_TEST)
-      if (arrival > 0) gl.clear(gl.DEPTH_BUFFER_BIT)
-    }
-    // Some drivers defer pipeline creation until the first draw. Submit the
-    // transparent ring once at startup so scrolling doesn't pay that cost.
-    if (arrival > 0 || !ringReady) {
-      ringReady = true
-      gl.enable(gl.DEPTH_TEST)
-      gl.enable(gl.CULL_FACE)
-      use(metal)
-      gl.drawElements(gl.TRIANGLES,metalCount,gl.UNSIGNED_SHORT,0)
-      gl.disable(gl.DEPTH_TEST)
-      gl.disable(gl.CULL_FACE)
-      use(dust)
-      gl.drawArrays(gl.POINTS,0,small ? 2400 : 6500)
-    }
+    gl.enable(gl.DEPTH_TEST)
+    gl.enable(gl.CULL_FACE)
+    use(metal)
+    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0)
+    gl.disable(gl.DEPTH_TEST)
+    gl.disable(gl.CULL_FACE)
+    use(dust)
+    gl.drawArrays(gl.POINTS,0,small ? 2400 : 6500)
   }
   return { draw,dispose }
 }
