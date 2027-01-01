@@ -213,6 +213,7 @@ const DepthText = ({
     };
 
     const handlePointerMove = event => {
+      if (!visible) return;
       const rect = root.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 

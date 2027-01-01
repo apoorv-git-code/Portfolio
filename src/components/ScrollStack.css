@@ -67,6 +67,7 @@
   inset: 0;
   border-radius: inherit;
   background: #000;
-  opacity: var(--scroll-stack-dim, 0);
+  opacity: 0;
+  will-change: opacity;
   pointer-events: none;
 }

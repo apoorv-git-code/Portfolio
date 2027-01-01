@@ -231,8 +231,11 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
 
   /* ---------- Scrolled state + scroll-spy (as in the original script) ---------- */
   useEffect(() => {
+    let previous: boolean | undefined
     const onScroll = () => {
       const s = window.scrollY > 8
+      if (s === previous) return
+      previous = s
       setScrolled(s)
       target.current.scrolled = s ? 1 : 0
       kick.current()
@@ -268,10 +271,12 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
       }
     }
 
+    let aboutTop = about.getBoundingClientRect().top + window.scrollY
     const updateTarget = () => {
-      const aboutTop = about.getBoundingClientRect().top + window.scrollY
       const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(aboutTop, 1)))
-      targetY = -NAVBAR_RISE * progress
+      const next = -NAVBAR_RISE * progress
+      if (targetY === next) return
+      targetY = next
 
       if (reduceMotion) {
         currentY = targetY
@@ -283,12 +288,16 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
     }
 
     window.addEventListener("scroll", updateTarget, { passive: true })
-    window.addEventListener("resize", updateTarget)
+    const measure = () => {
+      aboutTop = about.getBoundingClientRect().top + window.scrollY
+      updateTarget()
+    }
+    window.addEventListener("resize", measure)
     updateTarget()
 
     return () => {
       window.removeEventListener("scroll", updateTarget)
-      window.removeEventListener("resize", updateTarget)
+      window.removeEventListener("resize", measure)
       cancelAnimationFrame(raf)
     }
   }, [])
@@ -468,12 +477,17 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
 
     let raf = 0
     let last = performance.now()
+    let activeUntil = last + 900
+    let lastLight = heroTheme.light
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame)
+      // Only the slow glass shimmer moves once the springs have settled.
+      if (now > activeUntil && lastLight === heroTheme.light && now - last < 32) return
+      lastLight = heroTheme.light
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       step(dt)
       draw(now / 1000)
-      raf = requestAnimationFrame(frame)
     }
 
     if (reduceMotion) {
@@ -487,6 +501,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
         })
       }
     } else {
+      kick.current = () => { activeUntil = performance.now() + 900 }
       raf = requestAnimationFrame(frame)
     }
 
@@ -507,7 +522,7 @@ export function LiquidGlassNavbar({ className }: { className?: string }) {
       gl.deleteProgram(program)
       gl.deleteShader(vs)
       gl.deleteShader(fs)
-      gl.getExtension("WEBGL_lose_context")?.loseContext()
+      // StrictMode reuses this canvas on remount. Release resources without losing its context.
     }
   }, [])
 

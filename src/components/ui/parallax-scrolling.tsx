@@ -1,11 +1,9 @@
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { FileText } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import DepthText from "@/components/ui/DepthText"
 import { heroTheme } from "@/lib/hero-theme"
-import { RESUME } from "@/lib/site-links"
 import { cn } from "@/lib/utils"
 
 gsap.registerPlugin(ScrollTrigger)
@@ -17,11 +15,7 @@ const CONTENT = {
   eyebrow: "Machine learning & AI systems",
   nameFirst: "Apoorv",
   nameLast: "Mishra",
-  location: "Dehradun",
   primaryCta: { label: "View projects", href: "#projects" },
-  secondaryCta: { label: "Get in touch", href: "#contact" },
-  github: "https://github.com/apoorv-git-code",
-  linkedin: "https://linkedin.com/in/apoorv-mishra07",
 } as const
 
 const LAYER_IMAGES = { back: "/hero-0.webp", mid: "/hero-1.webp", front: "/hero-2.webp" }
@@ -36,17 +30,17 @@ const LAYERS = [
 
 /** DepthText config. The extrusion is light blue; the face stays paper-white. */
 const DEPTH_PROPS = {
-  layers: 34,
+  layers: 10,
   depth: 2.4,
   depthColor: "#8fd8ff",
   gradientDepth: false,
   hoverPush: 0.5,
   float: false,
-  tilt: 7.5,
+  tilt: 4,
   pointerTracking: true,
   smoothing: 0.14,
   perspective: 900,
-  autoOrbit: true,
+  autoOrbit: false,
   orbitSpeed: 0.35,
   fontWeight: 900,
   shadow: true,
@@ -60,27 +54,6 @@ const HERO_LIGHT = 0.55
 
 const MONO = { fontFamily: '"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace' }
 const DISPLAY = { fontFamily: '"Space Grotesk", "Inter", sans-serif' }
-
-const GITHUB_PATH =
-  "M12 .5C5.73.5.75 5.48.75 11.75c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55v-1.94c-3.17.69-3.83-1.53-3.83-1.53-.52-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.95.1-.73.4-1.24.72-1.53-2.53-.29-5.19-1.27-5.19-5.63 0-1.24.44-2.26 1.16-3.06-.12-.29-.5-1.45.11-3.02 0 0 .95-.3 3.11 1.17.9-.25 1.87-.38 2.83-.38.96 0 1.93.13 2.83.38 2.16-1.47 3.11-1.17 3.11-1.17.61 1.57.23 2.73.11 3.02.72.8 1.16 1.82 1.16 3.06 0 4.37-2.66 5.34-5.2 5.62.41.36.77 1.06.77 2.14v3.17c0 .3.2.66.79.55 4.51-1.51 7.77-5.76 7.77-10.78C23.25 5.48 18.27.5 12 .5z"
-const LINKEDIN_PATH =
-  "M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"
-
-function SocialIcon({ href, label, path }: { href: string; label: string; path: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-white/25 bg-white/10 text-[#eef1fa] backdrop-blur-[8px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff8c00] hover:text-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff]"
-    >
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-        <path d={path} />
-      </svg>
-    </a>
-  )
-}
 
 export function ParallaxHero({ className }: { className?: string }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -127,7 +100,8 @@ export function ParallaxHero({ className }: { className?: string }) {
           trigger: section,
           start: "0% 0%",
           end: "100% 0%",
-          scrub: 0,
+          scrub: true,
+          invalidateOnRefresh: true,
         },
       })
 
@@ -162,44 +136,45 @@ export function ParallaxHero({ className }: { className?: string }) {
     }
   }, [])
 
-  const fade = "linear-gradient(to bottom, #000 70%, transparent 100%)"
+  const fade = "linear-gradient(to bottom, #000 66%, transparent 100%)"
 
   return (
     <section
       id="top"
       ref={sectionRef}
       aria-label="Introduction"
-      className={cn("relative z-[2] h-[88svh] min-h-[680px]", className)}
+      className={cn("relative h-svh min-h-[620px]", className)}
     >
-      {/* Artwork. Masked to transparent at the bottom so the starfield shows through. */}
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ maskImage: fade, WebkitMaskImage: fade }}
-      >
+      {/* Artwork. Mask each stationary frame so moving ridges fade into the scene. */}
+      <div className="absolute inset-0 overflow-hidden">
         <div ref={layersRef} data-parallax-layers className="absolute inset-0">
-          <img
-            src={LAYER_IMAGES.back}
-            loading="eager"
-            width={800}
-            data-parallax-layer="1"
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute left-0 top-0 h-[117.5%] w-full select-none object-cover"
-          />
-          <img
-            src={LAYER_IMAGES.mid}
-            loading="eager"
-            width={800}
-            data-parallax-layer="2"
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute left-0 top-0 h-[117.5%] w-full select-none object-cover"
-          />
+          <div className="absolute inset-0 z-0" style={{ maskImage: fade, WebkitMaskImage: fade }}>
+            <img
+              src={LAYER_IMAGES.back}
+              loading="eager"
+              width={800}
+              data-parallax-layer="1"
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute left-0 top-0 h-[117.5%] w-full select-none object-cover"
+            />
+          </div>
+          <div className="absolute inset-0 z-[2]" style={{ maskImage: fade, WebkitMaskImage: fade }}>
+            <img
+              src={LAYER_IMAGES.mid}
+              loading="eager"
+              width={800}
+              data-parallax-layer="2"
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute left-0 top-0 h-[117.5%] w-full select-none object-cover"
+            />
+          </div>
 
           {/* Title layer: eyebrow + name */}
           <div
-            data-parallax-layer="3" style={{zIndex:1}}
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 max-sm:pb-32 text-center"
+            data-parallax-layer="3" style={{zIndex:3}}
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 pb-[14svh] text-center"
           >
             <p
               data-intro
@@ -230,15 +205,17 @@ export function ParallaxHero({ className }: { className?: string }) {
             </h1>
           </div>
 
-          <img
-            src={LAYER_IMAGES.front}
-            loading="eager"
-            width={800}
-            data-parallax-layer="4"
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute left-0 top-0 h-[117.5%] w-full select-none object-cover"
-          />
+          <div className="absolute inset-0 z-[2]" style={{ maskImage: fade, WebkitMaskImage: fade }}>
+            <img
+              src={LAYER_IMAGES.front}
+              loading="eager"
+              width={800}
+              data-parallax-layer="4"
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute left-0 top-0 h-[117.5%] w-full select-none object-cover"
+            />
+          </div>
         </div>
       </div>
 
@@ -247,54 +224,13 @@ export function ParallaxHero({ className }: { className?: string }) {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-72"
-          style={{ backgroundImage: "linear-gradient(to top, rgba(5,5,10,0.95), rgba(5,5,10,0.62) 58%, transparent)" }}
+          style={{ backgroundImage: "linear-gradient(to top, transparent, rgba(5,5,10,0.88) 17%, rgba(5,5,10,0.62) 52%, transparent)" }}
         />
-        <div className="hero-results relative mb-2 px-6 sm:px-10 md:px-14">
-          <a href="#cancellation-study">Try my cancellation prediction model <span aria-hidden="true">↘</span></a>
-          <a href="#reborn-study">Reborn · 100 relevant candidates in the top 150 <span aria-hidden="true">↘</span></a>
-        </div>
-        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6 pb-8 sm:px-10 md:px-14">
-          <p
-            data-intro
-            className="flex items-center gap-[6px] text-[0.9rem] text-[#eef1fa]"
-            style={{ fontFamily: '"Inter", sans-serif' }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="14"
-              height="14"
-              fill="none"
-              stroke="#ff8c00"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z" />
-              <circle cx="12" cy="10" r="2.5" />
-            </svg>
-            {CONTENT.location}
-          </p>
-
-          <div data-intro className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="hero-end" data-intro>
+          <p>I build machine learning systems<br />and test where they break.</p>
+          <div>
             <a href={CONTENT.primaryCta.href} className="primary">{CONTENT.primaryCta.label} ↓</a>
-            <a
-              href={RESUME.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2 text-sm text-[#eef1fa] backdrop-blur-[8px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ff8c00] hover:text-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff] sm:text-base"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              {RESUME.label}
-            </a>
-            <a
-              href={CONTENT.secondaryCta.href}
-              className="text-sm text-[#eef1fa] underline decoration-white/40 underline-offset-[5px] transition-colors hover:text-[#ff8c00] hover:decoration-[#ff8c00] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#00f3ff] sm:text-base"
-            >
-              {CONTENT.secondaryCta.label}
-            </a>
-            <div className="flex gap-[10px]">
-              <SocialIcon href={CONTENT.github} label="GitHub profile" path={GITHUB_PATH} />
-              <SocialIcon href={CONTENT.linkedin} label="LinkedIn profile" path={LINKEDIN_PATH} />
-            </div>
+            <a href="#cancellation-study">Try the model ↗</a>
           </div>
         </div>
       </div>

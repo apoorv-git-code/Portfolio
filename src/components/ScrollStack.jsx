@@ -113,17 +113,22 @@ const ScrollStack = ({
       return true;
     };
 
+    let slots = [];
+    let heights = [];
+    const measureSlots = () => {
+      slots = Array.from(inner.children).filter(child => child.hasAttribute('data-stack-slot'));
+      heights = slots.map(slot => slot.offsetHeight);
+    };
     const update = () => {
       frame = 0;
       const settings = settingsRef.current;
-      const slots = Array.from(inner.children).filter(child => child.hasAttribute('data-stack-slot'));
       if (!settings || !slots.length) return;
 
       const viewHeight = windowed ? window.innerHeight : root.clientHeight;
       const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
       const stackTop = resolveOffset(settings.stackPosition, viewHeight);
       const offset = settings.itemStackDistance;
-      const heights = slots.map(slot => slot.offsetHeight);
+
       // Pin a tall card only after its last control is in view.
       slots.forEach((slot, i) => {
         const limit = viewHeight - heights[i] - 20;
@@ -143,13 +148,15 @@ const ScrollStack = ({
           end.style.height = `${value}px`;
         }) || moved;
 
-      let flow = inner.getBoundingClientRect().top - viewTop + readScroll() + padTop;
-      points = heights.map((height, i) => {
-        const point = flow - stackTop - i * offset;
-        flow += height + settings.itemDistance;
-        return point;
-      });
-      reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
+      if (settings.snap) {
+        let flow = inner.getBoundingClientRect().top - viewTop + readScroll() + padTop;
+        points = heights.map((height, i) => {
+          const point = flow - stackTop - i * offset;
+          flow += height + settings.itemDistance;
+          return point;
+        });
+        reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
+      }
 
       const depths = slots.map(() => 0);
       const reading = motion.matches || inner.querySelector('details[open], :focus-visible');
@@ -185,7 +192,7 @@ const ScrollStack = ({
           card.style.filter = value;
         });
         write(`dim${i}`, dim.toFixed(3), value => {
-          card.style.setProperty('--scroll-stack-dim', value);
+          card.lastElementChild.style.opacity = value;
         });
       });
 
@@ -251,9 +258,10 @@ const ScrollStack = ({
       rest = window.setTimeout(settle, 140);
     };
 
+    let nearStack = true;
     const onScroll = () => {
-      schedule();
-      if (!gliding) settleSoon();
+      if (nearStack) schedule();
+      if (!gliding && settingsRef.current?.snap) settleSoon();
     };
 
     const onWheel = event => {
@@ -280,25 +288,36 @@ const ScrollStack = ({
       settleSoon();
     };
 
-    const observer = new ResizeObserver(schedule);
+    const visibility = new IntersectionObserver(([entry]) => {
+      nearStack = entry.isIntersecting;
+      schedule();
+    }, { root: windowed ? null : root, rootMargin: '300px 0px' });
+    visibility.observe(inner);
+    const observer = new ResizeObserver(() => {
+      measureSlots();
+      schedule();
+    });
+    measureSlots();
+    slots.forEach(slot => observer.observe(slot));
     observer.observe(root);
     observer.observe(inner);
     inner.addEventListener('focusin', schedule);
     inner.addEventListener('focusout', schedule);
     motion.addEventListener('change', schedule);
     target.addEventListener('scroll', onScroll, { passive: true });
-    target.addEventListener('wheel', onWheel, { passive: false });
+    if (smoothScroll) target.addEventListener('wheel', onWheel, { passive: false });
     target.addEventListener('pointerdown', onPress, { passive: true });
     window.addEventListener('pointerup', onRelease, { passive: true });
     window.addEventListener('pointercancel', onRelease, { passive: true });
     window.addEventListener('resize', schedule);
-    scheduleRef.current = schedule;
+    scheduleRef.current = () => { measureSlots(); schedule(); };
     update();
 
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(glide);
       window.clearTimeout(rest);
+      visibility.disconnect();
       observer.disconnect();
       inner.removeEventListener('focusin', schedule);
       inner.removeEventListener('focusout', schedule);
@@ -311,7 +330,7 @@ const ScrollStack = ({
       window.removeEventListener('resize', schedule);
       scheduleRef.current = null;
     };
-  }, [useWindowScroll]);
+  }, [useWindowScroll, smoothScroll]);
 
   return (
     <div

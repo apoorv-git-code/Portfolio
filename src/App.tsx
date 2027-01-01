@@ -8,23 +8,7 @@ import {
 } from "@/components/portfolio-sections"
 import { LiquidGlassNavbar } from "@/components/ui/liquid-glass-navbar"
 import { ParallaxHero } from "@/components/ui/parallax-scrolling"
-import { lazy, Suspense, useEffect, useState } from "react"
-
-const SplashCursor = lazy(() => import("@/components/SplashCursor"))
-
-function CursorEffect() {
-  const [enabled, setEnabled] = useState(false)
-  useEffect(() => {
-    const query = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)")
-    const update = () => setEnabled(query.matches)
-    update()
-    query.addEventListener("change", update)
-    return () => query.removeEventListener("change", update)
-  }, [])
-  return enabled ? <Suspense fallback={null}>
-    <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash zIndex={40} />
-  </Suspense> : null
-}
+import { useEffect } from "react"
 
 // Open the study before the browser positions a deep link. Handle repeated
 // clicks too, since closing a disclosure doesn't clear the URL fragment.
@@ -54,7 +38,7 @@ export default function App() {
         Skip to content
       </a>
 
-      <CosmicBackdrop className="opacity-30" />
+      <CosmicBackdrop />
       <LiquidGlassNavbar />
 
       <main id="main" onClick={event => {
@@ -70,7 +54,6 @@ export default function App() {
       </main>
 
       <SiteFooter />
-      <CursorEffect />
     </div>
   )
 }

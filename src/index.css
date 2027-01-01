@@ -63,26 +63,6 @@ body {
 
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }
-.hero-label {
-  background: #05050ac9;
-  border-radius: 1.5rem;
-  padding: .45rem 1rem;
-  font-size: clamp(.84rem, 1.2vw, 1rem);
-  text-wrap: balance;
-}
-.hero-results { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.hero-results a {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-height: 40px;
-  color: white;
-  font-size: clamp(.8rem, 2.8vw, .9rem);
-  font-weight: 600;
-  text-shadow: 0 1px 5px #000;
-}
-.hero-results span { color: var(--cyan); }
-.hero-results a:hover { text-decoration: underline; text-underline-offset: .3rem; }
 .content-section article > * { min-width: 0; }
 .content-section details[id] { scroll-margin-top: 1rem; }
 .content-section {
@@ -159,3 +139,94 @@ a.primary:hover { background: #ffc078; }
 
 /* Leave the navbar clear of the hero controls on a Projects jump. */
 #projects { scroll-margin-top: -84px; padding-top: 100px; }
+.hero-end, .hero-end > div, .study-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.7rem;
+}
+.hero-end { justify-content: space-between; padding: 0 5.5% 6svh; }
+.hero-end p { font: 500 clamp(1.25rem, 2vw, 2rem)/1.25 "Space Grotesk",sans-serif; letter-spacing: -.035em; }
+.hero-end a:last-child:hover { text-decoration: underline; text-underline-offset: .35rem; }
+#top [data-parallax-layer="1"] { filter: brightness(.73) saturate(.9); }
+#top .hero-label {
+  background: transparent;
+  color: white;
+  text-transform: uppercase;
+  font-size: clamp(.68rem, 1vw, .86rem);
+  letter-spacing: .18em;
+  text-shadow: 0 1px 8px #061221;
+}
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  font: .78rem "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: #ffc285;
+  margin-bottom: 1.5rem;
+}
+.chapter::before { content: ""; width: 2.5rem; height: 1px; background: currentColor; }
+#about {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 7%;
+  align-items: center;
+  min-height: 95svh;
+  padding-block: 6rem;
+}
+.story-intro { text-shadow: 0 1px 6px #05050a; }
+#about .story-intro h2, #projects > h2, #experience > h2, #contact > h2 {
+  font-size: clamp(2.6rem, 4.9vw, 4.6rem);
+  letter-spacing: -.055em;
+  line-height: 1.04;
+  margin-bottom: 1.5rem;
+  text-wrap: balance;
+}
+.story-intro em { color: #a8e4ff; font-style: normal; }
+.story-intro p, #contact p { font-size: 1.1rem; color: #dae0ec; max-width: 45ch; }
+.story-intro a { margin-top: 1.6rem; }
+.study-links { margin-bottom: 2.5rem; font-size: .93rem; }
+#main .content-section a:not(.primary) { color: #99ddff; }
+#main .content-section a.primary { color: #170a00; }
+#experience { padding-block: 6rem; }
+#contact { min-height: 74svh; display: flex; flex-direction: column; justify-content: center; }
+#contact h2 { font-size: clamp(4rem, 9vw, 9rem); }
+#contact p { margin-bottom: 2rem; }
+#contact > div { max-width: 60%; }
+@media (max-width: 840px) {
+  #about { grid-template-columns: 1fr; gap: 3rem; padding-block: 4rem; }
+  .hero-end { gap: 1.5rem; }
+  .hero-end > div { gap: 1rem; font-size: .9rem; }
+  #contact > div { max-width: none; }
+  #contact { text-shadow: 0 1px 6px #05050a; }
+  .scene-surface ~ main #contact { padding-bottom: 28svh; }
+  .scene-surface ~ footer { padding-block: 1rem; }
+  #top .hero-label { text-shadow: 0 1px 5px #070b15, 0 1px 12px #070b15; }
+  #contact .primary { text-shadow: none; }
+  #experience { padding-block: 3rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story-intro, #experience > article, #experience .split, #contact > * {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
+}
+@keyframes rise-in {
+  from { opacity: .1; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+/* The fixed scene sits between the sky and the mountain silhouettes. */
+.scene-surface { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.content-section, footer { z-index: 3; }
+@media (max-height: 640px) and (min-width: 480px) {
+  #top { min-height: 530px; }
+  #top [data-parallax-layer="3"] { padding-bottom: 5rem; }
+  #top h1 { zoom: .78; }
+  .hero-end { padding-bottom: 1.4rem; }
+}

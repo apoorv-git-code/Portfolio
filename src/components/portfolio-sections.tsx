@@ -63,7 +63,12 @@ const skills = {
 
 export function ProjectsSection() {
   return <section id="projects" className="content-section">
-    <h2>Selected projects</h2>
+    <span className="chapter">02 / Projects</span>
+    <h2>Selected work</h2>
+    <div className="study-links">
+      <a href="#cancellation-study">Try the cancellation model ↗</a>
+      <a href="#reborn-study">Reborn · 100 relevant candidates in the top 150 ↗</a>
+    </div>
     <ScrollStack className="projects-stack" useWindowScroll smoothScroll={false}
       itemDistance={64} itemStackDistance={20} stackPosition={100} itemScale={0.035}
       baseScale={0.88} dimAmount={0.16} holdDistance={180}>
@@ -100,6 +105,13 @@ export function ProjectsSection() {
 
 export function AboutSection() {
   return <section id="about" className="content-section">
+    <div className="story-intro">
+      <span className="chapter">01 / About me</span>
+      <h2>What happens when a model <em>gets it wrong?</em></h2>
+      <p>I’m Apoorv, a computer science student at UPES in Dehradun. I study the predictions a model misses and build checks around them.</p>
+      <p>My hotel cancellation model struggles with last-minute bookings. You can change the booking details yourself and see how its prediction shifts.</p>
+      <a href="#cancellation-study">Test a booking <ArrowUpRight size={17} aria-hidden /></a>
+    </div>
     <FlipCard ariaLabel="Flip Apoorv Mishra’s profile to see About and Skills"
       front={
         <ReflectiveCard width="100%" height="100%" radius={20} theme="dark" webcam={false}
@@ -130,6 +142,7 @@ export function AboutSection() {
 
 export function ExperienceSection() {
   return <section id="experience" className="content-section">
+    <span className="chapter">03 / Background</span>
     <h2>Experience</h2>
     <article>
       <div>
@@ -171,7 +184,9 @@ export function ExperienceSection() {
 
 export function ContactSection() {
   return <section id="contact" className="content-section">
-    <h2>Contact</h2>
+    <span className="chapter">04 / Contact</span>
+    <h2>Let’s talk.</h2>
+    <p>I’m looking for a machine learning or AI systems internship.</p>
     <div className="flex flex-wrap items-center gap-6">
       <a className="primary" href="mailto:apoorvmishra2007@gmail.com">apoorvmishra2007@gmail.com</a>
       <a href={RESUME.href}>{RESUME.label}</a>
